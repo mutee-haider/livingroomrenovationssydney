@@ -15,7 +15,7 @@ SITE = "https://livingroomrenovationssydney.com"
 BRAND = "Living Room Renovations Sydney"
 EMAIL = "livingroomrenovationssydney@gmail.com"
 OFFICE = {"locality": "Edmondson Park", "region": "NSW", "postcode": "2174"}
-WEB3FORMS_KEY = ""  # paste the Web3Forms access key here (free key emailed from web3forms.com)
+WEB3FORMS_KEY = "09a7cda7-7405-4512-9a2c-3ec4fdf5c300"  # paste the Web3Forms access key here (free key emailed from web3forms.com)
 FORM_ACTION = "https://api.web3forms.com/submit"  # Web3Forms emails each enquiry to the business inbox
 CTA_URL = "#quote-form"  # every page carries the quote form, so CTAs jump to it on the same page
 
