@@ -1,8 +1,8 @@
 /* Living Room Renovations Sydney: dark theme (grey-black, white headings, cream text, gold CTAs), mobile-first, no external fonts or images */
 :root {
   --head: #ffffff;
-  --ink: #f3ead8;
-  --muted: #c9bfae;
+  --ink: #f5f2ec;
+  --muted: #d6d1c8;
   --bg: #141414;
   --alt: #1c1c1c;
   --card: #232323;
@@ -231,7 +231,7 @@ h1::after { content: ""; display: block; width: 72px; height: 1px; background: l
 .logo-mark { border-radius: 2px; background: transparent; color: var(--gold); border: 1px solid var(--gold); font-family: Georgia, serif; letter-spacing: 0.05em; }
 .logo-text { letter-spacing: 0.04em; }
 .answer { color: var(--head); font-weight: 400; }
-.source { color: #9c9384; }
+.source { color: #b3ada3; }
 caption { color: var(--gold); letter-spacing: 0.04em; }
 .img-box { border-radius: 4px; }
 .card, .areas > div, details, .calc, .table-wrap, .quote-form, .map-ph { border-radius: 6px; }
