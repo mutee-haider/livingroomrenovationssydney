@@ -265,6 +265,42 @@ def faq_schema(body):
     strip = lambda s: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s)).strip()
     return [{"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": strip(q), "acceptedAnswer": {"@type": "Answer", "text": strip(a)}} for q, a in qs]}]
 
+def responsive_images(page, prefix):
+    """Give every large photo a 768px srcset option so phones and tablets download a smaller file."""
+    def fix(m):
+        tag = m.group(0)
+        if "srcset=" in tag: return tag
+        src = re.search(r'src="([^"]+\.webp)"', tag)
+        if not src: return tag
+        path = src.group(1)
+        small = path[:-5] + "-768.webp"
+        if not os.path.exists(os.path.join(ROOT, small[len(prefix):])): return tag
+        if "svc-card" in m.string[max(0, m.start() - 80):m.start()]:
+            sizes = "(min-width: 1040px) 400px, (min-width: 700px) 50vw, 100vw"
+        elif 'fetchpriority="high"' in tag:
+            sizes = "100vw"
+        else:
+            sizes = "(min-width: 900px) 600px, 100vw"
+        return tag.replace(' src="', f' srcset="{small} 768w, {path} 1536w" sizes="{sizes}" src="', 1)
+    return re.sub(r"<img\b[^>]*>", fix, page)
+
+def label_table_cells(page):
+    """Copy each column heading onto its cells as data-l, so tables can stack on phones."""
+    def table(m):
+        t = m.group(0)
+        heads = [re.sub(r"<[^>]+>", "", h).strip() for h in re.findall(r"<th[^>]*>(.*?)</th>", t.split("</thead>")[0], re.S)] if "</thead>" in t else []
+        if not heads: return t
+        head, body = t.split("</thead>", 1)
+        def row(r):
+            i = [0]
+            def cell(c):
+                lab = heads[i[0]] if i[0] < len(heads) else ""
+                i[0] += 1
+                return f'<td data-l="{html.escape(lab)}"'
+            return re.sub(r"<td(?=[\s>])", cell, r.group(0))
+        return head + "</thead>" + re.sub(r"<tr>.*?</tr>", row, body, flags=re.S)
+    return re.sub(r"<table>.*?</table>", table, page, flags=re.S)
+
 def build():
     for url, src, title, desc, stype, crumb in PAGES:
         depth = url.strip("/").count("/") + (1 if url != "/" else 0)
@@ -281,6 +317,7 @@ def build():
         if url == "/":
             extra.append({"@type": "Service", "name": "Living room renovation", "serviceType": "Living room renovation", "provider": {"@id": SITE + "/#business"}, "areaServed": {"@type": "City", "name": "Sydney"},
                           "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Living room services", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": s[1], "url": SITE + "/services/" + s[0] + "/"}} for s in SERVICES]}})
+        hero_preload = (f'\n<link rel="preload" as="image" href="{prefix}assets/images/home/living-room-renovation-luxury-01.webp" imagesrcset="{prefix}assets/images/home/living-room-renovation-luxury-01-768.webp 768w, {prefix}assets/images/home/living-room-renovation-luxury-01.webp 1536w" imagesizes="100vw" fetchpriority="high">' if url == "/" else "")
         og_img = SITE + "/assets/images/home/living-room-renovation-luxury-01.webp"
         page = f'''<!DOCTYPE html>
 <html lang="en-AU">
@@ -301,7 +338,7 @@ def build():
 <meta property="og:locale" content="en_AU">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{prefix}assets/images/brand/logo-header.webp" type="image/webp">
-<link rel="stylesheet" href="{prefix}assets/css/styles.css">
+<link rel="stylesheet" href="{prefix}assets/css/styles.css">{hero_preload}
 <script type="application/ld+json">
 {schema(url, title, desc, stype, crumb, extra)}
 </script>
@@ -318,6 +355,7 @@ def build():
 '''
         out = os.path.join(ROOT, url.strip("/"), "index.html") if url != "/" else os.path.join(ROOT, "index.html")
         os.makedirs(os.path.dirname(out), exist_ok=True)
+        page = label_table_cells(responsive_images(page, prefix))
         open(out, "w", encoding="utf-8").write(page)
         words = len(re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>", "", body, flags=re.S)).split())
         print(f"{url:22s} {words:6d} words -> {os.path.relpath(out, ROOT)}")
