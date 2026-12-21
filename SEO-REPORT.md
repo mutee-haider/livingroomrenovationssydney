@@ -58,9 +58,9 @@ Date: 21 December 2026. Main keyword: **living room renovations Sydney**. Page t
 | Real projects / reviews | Full | No | Thin | No | No | No | No | No | Placeholders only |
 | FAQs | 3 | 7 | 4 | 11 | 0 | 6 | 0 | 3 | 12 |
 
-Benchmarks: median main content of business pages ~600 words; top informational guide ~5,500. Our page: **5,090 words** (homepage target 5,000+).
+Benchmarks: median main content of business pages ~600 words; top informational guide ~5,500. Our page: **5,402 words** (homepage target 5,000+).
 
-## 5. Keyword map and counts (page main content, 5,090 words)
+## 5. Keyword map and counts (page main content, 5,402 words; counts from the first version)
 
 | Keyword | Group | Placement | Count |
 |---|---|---|---|
@@ -157,3 +157,9 @@ Swap each `.img-box` div for `<img src alt width height loading="lazy">`.
 ## 13. Placeholders the business must fill
 
 Domain, phone, email, street address, opening hours, NSW contractor licence number, ABN, insurer and cover, warranty terms, joinery lead time, Google rating and review count, 3 real reviews, 3 real projects with photos, suburbs genuinely served, Google Business Profile URL and map embed, form endpoint.
+
+## 14. Update (21 Dec 2026): dark luxury theme and gap fixes
+
+- Restyled to a grey-black background with white headings, cream body text and gold CTAs. Serif headings, gold hairline dividers, uppercase buttons.
+- Added from the skill's homepage checklist (Section 11.4): an **About and team** section, using placeholders only, and a **"What a good living room renovation quote should include"** checklist built from NSW contract, deposit, HBCF and CCEW rules.
+- Added `theme-color` and `color-scheme` meta tags. Word count is now 5,402, and primary density is 0.85%.
