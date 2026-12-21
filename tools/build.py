@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+"""Static site builder for Living Room Renovations Sydney.
+
+Wraps each page body in src/pages/ with the shared <head>, header and footer,
+fills the shared blocks (service cards, quote form, areas list) and writes the
+finished HTML to the page's clean-URL folder (for example about-us/index.html).
+
+Run from the repo root:  python3 tools/build.py
+Edit SITE below once the live domain is confirmed.
+"""
+import json, os, re, html
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = "https://www.livingroomrenovationssydney.com.au"  # [BUSINESS TO CONFIRM: live domain]
+BRAND = "Living Room Renovations Sydney"
+EMAIL = "livingroomrenovationssydney@gmail.com"
+OFFICE = {"locality": "Edmondson Park", "region": "NSW", "postcode": "2174"}
+FORM_ACTION = "https://formsubmit.co/" + EMAIL  # sends each enquiry to the business inbox
+CTA_URL = "/contact-us/#quote-form"
+
+NAV = [("Home", "/"), ("Projects", "/projects/"), ("Services", "/services/"),
+       ("Locations", "/locations/"), ("About", "/about-us/"), ("Blog", "/blog/")]
+
+# (slug, name, short line, category, image file or None)
+SERVICES = [
+ ("open-plan-living-renovation", "Open-Plan Living Renovation", "Join living, dining and kitchen into one bright space, with the engineering and approvals handled.", "Layout and space", "open-plan-living-renovation-luxury-01.webp"),
+ ("living-room-extension", "Living Room Extension", "Add floor area with a rear or side living extension designed around how your family lives.", "Layout and space", "living-room-extension-luxury-01.webp"),
+ ("garage-to-living-room-conversion", "Garage-to-Living Room Conversion", "Turn an under-used garage into a finished, insulated living room or retreat.", "Layout and space", None),
+ ("living-room-interior-design", "Living Room Interior Design", "Space planning, colour, materials and lighting plans before a single trade arrives.", "Layout and space", None),
+ ("living-room-ceiling-renovation", "Living Room Ceiling Renovation", "New ceilings, bulkheads, coffers and cornices that change how the whole room feels.", "Walls and ceilings", "living-room-ceiling-renovation-luxury-01.webp"),
+ ("living-room-popcorn-ceiling-removal", "Popcorn Ceiling Removal", "Textured ceilings tested, removed safely and finished smooth.", "Walls and ceilings", None),
+ ("living-room-plastering", "Living Room Plastering", "Cracks, cornices and tired walls repaired or re-sheeted to a paint-ready finish.", "Walls and ceilings", "living-room-plastering-luxury-01.webp"),
+ ("living-room-painting", "Living Room Painting", "Walls, ceilings and trims prepared properly and finished in colours that suit the light.", "Walls and ceilings", "living-room-painting-luxury-01.webp"),
+ ("living-room-feature-wall-installation", "Feature Wall Installation", "VJ panelling, timber battens, stone or limewash walls that give the room a focal point.", "Walls and ceilings", "living-room-feature-wall-installation-luxury-01.webp"),
+ ("living-room-tv-media-wall-installation", "TV and Media Wall Installation", "A built-in media wall with hidden cables, ventilation and integrated lighting.", "Joinery and features", None),
+ ("living-room-custom-cabinetry", "Custom Cabinetry", "Made-to-measure storage, shelving and window seats in two-pack, veneer or timber.", "Joinery and features", "living-room-custom-cabinetry-luxury-01.webp"),
+ ("living-room-fireplace-renovation", "Fireplace Renovation", "Restored period fireplaces, new surrounds and gas or electric feature fireplaces.", "Joinery and features", "living-room-fireplace-renovation-luxury-01.webp"),
+ ("living-room-flooring-installation", "Flooring Installation", "Engineered timber, hybrid, laminate and tiles laid on a properly prepared subfloor.", "Floors and comfort", "living-room-flooring-installation-luxury-01.webp"),
+ ("living-room-floor-sanding-polishing", "Floor Sanding and Polishing", "Original boards sanded, repaired and coated, often for far less than new timber.", "Floors and comfort", None),
+ ("living-room-underfloor-heating", "Underfloor Heating", "Electric or hydronic heating under timber or tiles for even winter warmth.", "Floors and comfort", None),
+ ("living-room-air-conditioning-installation", "Air Conditioning Installation", "Split or ducted systems placed for comfort, quiet running and a clean look.", "Floors and comfort", None),
+ ("living-room-lighting-installation", "Lighting Installation", "Layered downlights, pendants, wall lights and LED strips on dimmers.", "Light, windows and doors", "living-room-lighting-installation-luxury-01.webp"),
+ ("living-room-skylight-installation", "Skylight Installation", "Skylights and roof windows that bring daylight into the darkest living rooms.", "Light, windows and doors", None),
+ ("living-room-window-replacement", "Window Replacement", "Double-glazed, timber or aluminium windows for light, warmth and less street noise.", "Light, windows and doors", "living-room-window-replacement-luxury-01.webp"),
+ ("living-room-door-replacement", "Door Replacement", "Sliding, French and bi-fold doors that open the living room to the garden or deck.", "Light, windows and doors", "living-room-door-replacement-luxury-01.webp"),
+ ("living-room-curtains-blinds-shutters", "Curtains, Blinds and Shutters", "Plantation shutters, sheers and motorised blinds for privacy, glare and style.", "Light, windows and doors", None),
+ ("apartment-living-room-renovations", "Apartment and Strata Living Room Renovations", "Strata approvals, acoustic flooring, lift bookings and building rules handled for you.", "Property type and repairs", None),
+ ("heritage-living-room-restorations", "Heritage and Period Living Room Restorations", "Terraces, Federation homes and bungalows restored with their character kept.", "Property type and repairs", None),
+ ("living-room-water-damage-restoration", "Water Damage Restoration", "Ceilings, walls and floors rebuilt properly after leaks, storms or burst pipes.", "Property type and repairs", "living-room-water-damage-restoration-luxury-01.webp"),
+]
+REGIONS = [
+ ("western-sydney", "Western Sydney", [("parramatta", "Parramatta"), ("blacktown", "Blacktown"), ("penrith", "Penrith"), ("merrylands", "Merrylands")]),
+ ("south-west-sydney", "South West Sydney", [("liverpool", "Liverpool"), ("edmondson-park", "Edmondson Park"), ("campbelltown", "Campbelltown"), ("camden", "Camden"), ("fairfield", "Fairfield"), ("casula", "Casula"), ("prestons", "Prestons"), ("moorebank", "Moorebank"), ("oran-park", "Oran Park"), ("leppington", "Leppington"), ("austral", "Austral"), ("ingleburn", "Ingleburn"), ("narellan", "Narellan")]),
+ ("hills-district", "Hills District", [("castle-hill", "Castle Hill")]),
+ ("sydney-cbd-and-city", "Sydney CBD and City", [("sydney-cbd", "Sydney CBD")]),
+ ("inner-west", "Inner West", [("marrickville", "Marrickville")]),
+ ("eastern-suburbs", "Eastern Suburbs", [("randwick", "Randwick")]),
+ ("north-shore", "North Shore", [("chatswood", "Chatswood"), ("hornsby", "Hornsby"), ("ryde", "Ryde")]),
+ ("northern-beaches", "Northern Beaches", [("manly", "Manly")]),
+ ("canterbury-bankstown", "Canterbury-Bankstown", [("bankstown", "Bankstown")]),
+ ("st-george-and-sutherland-shire", "St George and Sutherland Shire", [("hurstville", "Hurstville"), ("rockdale", "Rockdale"), ("sutherland", "Sutherland")]),
+]
+BUDGETS = ["$6,000+", "$15,000+", "$20,000+", "$35,000+", "$50,000+", "$100,000+"]
+
+# Pages built now: (url, source file, title, description, schema type, breadcrumb name)
+PAGES = [
+ ("/", "home.html",
+  "Living Room Renovation Sydney | Luxury to Budget Renovations",
+  "Living room renovations Sydney wide, from $6,000 refreshes to $100,000+ luxury and open-plan builds. NSW approved team. Discuss your project today.",
+  "WebPage", "Home"),
+ ("/services/", "services.html",
+  "Our Living Room Services | Living Room Renovations Sydney",
+  "Every living room service under one team: open-plan, ceilings, plastering, joinery, media walls, flooring, lighting, fireplaces, windows and more across Sydney.",
+  "CollectionPage", "Services"),
+ ("/projects/", "projects.html",
+  "Living Room Renovation Projects Sydney | Before and After",
+  "Before and after living room renovation projects in Sydney: period lounges, open-plan conversions, new floors, fireplaces, lighting and repairs.",
+  "CollectionPage", "Projects"),
+ ("/about-us/", "about-us.html",
+  "About Us | Living Room Renovations Sydney, Edmondson Park",
+  "Meet Living Room Renovations Sydney: an NSW approved renovation team with head office in Edmondson Park, renovating living rooms across Sydney.",
+  "AboutPage", "About Us"),
+ ("/contact-us/", "contact-us.html",
+  "Get a Living Room Renovation Quote Sydney | Contact Us",
+  "Get your living room renovation quote in Sydney. Choose your service and budget, tell us about your room, and we'll reply by email to book a site visit.",
+  "ContactPage", "Contact Us"),
+ ("/blog/", "blog.html",
+  "Living Room Renovation Blog | Guides for Sydney Homeowners",
+  "Practical guides for Sydney homeowners: renovation timelines, NSW approvals, strata rules, flooring choices, lighting design, quotes and contracts.",
+  "CollectionPage", "Blog"),
+ ("/privacy-policy/", "privacy-policy.html",
+  "Privacy Policy | Living Room Renovations Sydney",
+  "How Living Room Renovations Sydney collects, uses, stores and protects the information you send through our quote form and email.",
+  "WebPage", "Privacy Policy"),
+]
+
+def img(prefix, path):
+    return prefix + "assets/images/" + path
+
+def service_cards(prefix, featured_only=False):
+    out = []
+    items = [s for s in SERVICES if s[4]] if featured_only else SERVICES
+    for slug, name, line, cat, image in items:
+        if image:
+            pic = f'<img src="{img(prefix, "services/" + slug + "/" + image)}" alt="{html.escape(name)} by Living Room Renovations Sydney" width="1536" height="1024" loading="lazy" decoding="async">'
+        else:
+            pic = f'<div class="no-img" aria-hidden="true">{name[0]}</div>'
+        out.append(f'<a class="card svc-card" href="/services/{slug}/">{pic}<div class="body"><h3>{name}</h3><p>{line}</p><span class="more">Explore {name.lower()}</span></div></a>')
+    return "\n".join(out)
+
+def services_by_category(prefix):
+    cats = []
+    for s in SERVICES:
+        if s[3] not in cats: cats.append(s[3])
+    out = []
+    for c in cats:
+        cards = []
+        for slug, name, line, cat, image in SERVICES:
+            if cat != c: continue
+            if image:
+                pic = f'<img src="{img(prefix, "services/" + slug + "/" + image)}" alt="{html.escape(name)} in a Sydney living room" width="1536" height="1024" loading="lazy" decoding="async">'
+            else:
+                pic = f'<div class="no-img" aria-hidden="true">{name[0]}</div>'
+            cards.append(f'<a class="card svc-card" href="/services/{slug}/">{pic}<div class="body"><h3>{name}</h3><p>{line}</p><span class="more">View service</span></div></a>')
+        cid = re.sub(r"[^a-z]+", "-", c.lower()).strip("-")
+        out.append(f'<h2 id="{cid}">{c}</h2>\n<div class="cards">\n' + "\n".join(cards) + "\n</div>")
+    return '\n<div class="spacer" style="height:3rem"></div>\n'.join(out)
+
+def areas_block():
+    out = []
+    for slug, name, subs in REGIONS:
+        links = ", ".join(f'<a href="/locations/sydney/{s}/">{n}</a>' for s, n in subs)
+        out.append(f'<div class="area"><h3><a href="/locations/sydney/{slug}/">{name}</a></h3><p>{links}</p></div>')
+    return '<div class="areas">' + "\n".join(out) + "</div>"
+
+def service_options():
+    opts = ['<option value="">Choose a service</option>', '<option>Living Room Renovation (full room)</option>']
+    opts += [f"<option>{html.escape(s[1])}</option>" for s in SERVICES]
+    opts.append("<option>Several services / not sure yet</option>")
+    return "\n".join(opts)
+
+def budget_options():
+    return '<option value="">Choose a budget</option>\n' + "\n".join(f"<option>{b}</option>" for b in BUDGETS) + "\n<option>Not sure yet</option>"
+
+def quote_form(heading_id="quote-form"):
+    return f'''<form class="quote-form" id="{heading_id}" action="{FORM_ACTION}" method="POST" enctype="multipart/form-data">
+<input type="hidden" name="_subject" value="New living room renovation enquiry">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_next" value="{SITE}/contact-us/?sent=1#quote-form">
+<input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="form-grid">
+<label>Full name<input name="name" autocomplete="name" required></label>
+<label>Email<input type="email" name="email" autocomplete="email" required></label>
+<label>Phone<input type="tel" name="phone" autocomplete="tel" required></label>
+<label>Suburb<input name="suburb" autocomplete="address-level2" placeholder="e.g. Liverpool" required></label>
+<label>Service you need<select name="service" required>
+{service_options()}
+</select></label>
+<label>Your budget<select name="budget" required>
+{budget_options()}
+</select></label>
+<label>Property type <span class="opt">(optional)</span><select name="property_type"><option value="">Choose one</option><option>House</option><option>Apartment or unit (strata)</option><option>Townhouse</option><option>Terrace or heritage home</option><option>Other</option></select></label>
+<label>When would you like to start? <span class="opt">(optional)</span><select name="timeframe"><option value="">Choose one</option><option>As soon as possible</option><option>In 1 to 3 months</option><option>In 3 to 6 months</option><option>Just planning for now</option></select></label>
+<label class="full">Tell us about your living room<textarea name="message" placeholder="Room size, what you'd like changed, anything that worries you (walls, strata, old ceilings)..." required></textarea></label>
+<label class="full">Photos of the room <span class="opt">(optional, up to 5 MB)</span><input type="file" name="attachment" accept="image/*"></label>
+</div>
+<button class="btn" type="submit">Get My Renovation Quote</button>
+<p class="form-note">We reply by email, usually within one business day. Your details are only used to answer your enquiry. Read our <a href="/privacy-policy/">privacy policy</a>.</p>
+</form>'''
+
+def header(url, prefix):
+    items = "".join(f'<li><a href="{u}"{" aria-current=\"page\"" if u == url else ""}>{n}</a></li>' for n, u in NAV)
+    return f'''<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap header-inner">
+<a class="logo" href="/" aria-label="{BRAND} home"><span class="logo-badge"><img src="{img(prefix, "brand/logo-header.webp")}" alt="{BRAND} logo" width="320" height="235"></span><span class="logo-text">Living Room<small>Renovations Sydney</small></span></a>
+<nav class="nav" aria-label="Main"><ul>{items}</ul></nav>
+<a class="btn btn-sm header-cta" href="{CTA_URL}">Discuss My Project</a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+</div>
+<nav class="mobile-nav" id="mobile-nav" aria-label="Mobile"><div class="wrap"><ul>{items}</ul><a class="btn" href="{CTA_URL}">Discuss My Project</a></div></nav>
+</header>'''
+
+def footer(prefix):
+    popular = ["open-plan-living-renovation", "living-room-tv-media-wall-installation", "living-room-custom-cabinetry", "living-room-flooring-installation", "living-room-ceiling-renovation", "living-room-lighting-installation", "living-room-fireplace-renovation", "apartment-living-room-renovations"]
+    names = {s[0]: s[1] for s in SERVICES}
+    svc = "".join(f'<li><a href="/services/{s}/">{names[s]}</a></li>' for s in popular) + '<li><a href="/services/">All services</a></li>'
+    reg = "".join(f'<li><a href="/locations/sydney/{s}/">{n}</a></li>' for s, n, _ in REGIONS[:7]) + '<li><a href="/locations/">All locations</a></li>'
+    return f'''<footer class="site-footer">
+<div class="wrap footer-grid">
+<div class="footer-brand">
+<a class="logo-badge" href="/"><img src="{img(prefix, "brand/logo-header.webp")}" alt="{BRAND} logo" width="320" height="235" loading="lazy"></a>
+<p>Living rooms, lounge rooms and open-plan living areas renovated across Sydney by one NSW approved team, from the first measure to handover.</p>
+<p><strong>Head office</strong><br>Edmondson Park, Sydney NSW 2174</p>
+<p><strong>Email</strong><br><a href="mailto:{EMAIL}">{EMAIL}</a></p>
+<a class="btn btn-sm footer-cta" href="{CTA_URL}">Discuss My Renovation Project</a>
+</div>
+<div><p class="footer-h">Services</p><ul>{svc}</ul></div>
+<div><p class="footer-h">Locations</p><ul>{reg}</ul></div>
+<div><p class="footer-h">Company</p><ul><li><a href="/about-us/">About us</a></li><li><a href="/projects/">Projects</a></li><li><a href="/blog/">Blog</a></li><li><a href="/contact-us/">Contact us</a></li><li><a href="/privacy-policy/">Privacy policy</a></li><li><a href="/terms/">Website terms</a></li></ul></div>
+</div>
+<div class="wrap copy"><span>&copy; {BRAND}. All rights reserved.</span><span>Serving Greater Sydney, NSW, Australia</span></div>
+</footer>
+<a class="mobile-cta" href="{CTA_URL}">Discuss My Project</a>
+<script src="{prefix}assets/js/main.js" defer></script>'''
+
+def business_schema():
+    return {
+        "@type": ["HomeAndConstructionBusiness", "GeneralContractor"],
+        "@id": SITE + "/#business", "name": BRAND, "url": SITE + "/", "email": EMAIL,
+        "logo": SITE + "/assets/images/brand/logo-640.webp",
+        "image": SITE + "/assets/images/home/living-room-renovation-luxury-01.webp",
+        "address": {"@type": "PostalAddress", "addressLocality": OFFICE["locality"], "addressRegion": OFFICE["region"], "postalCode": OFFICE["postcode"], "addressCountry": "AU"},
+        "areaServed": [{"@type": "City", "name": "Sydney"}] + [{"@type": "Place", "name": r[1] + ", Sydney NSW"} for r in REGIONS],
+        "priceRange": "$6,000 - $100,000+",
+        "knowsAbout": ["Living room renovation", "Open-plan living", "Custom cabinetry", "Media walls", "Flooring installation", "Ceiling renovation", "Lighting installation", "Fireplace renovation"],
+    }
+
+def schema(url, title, desc, stype, crumb, extra):
+    graph = [business_schema(),
+             {"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": BRAND, "inLanguage": "en-AU", "publisher": {"@id": SITE + "/#business"}},
+             {"@type": stype, "@id": SITE + url + "#webpage", "url": SITE + url, "name": title, "description": desc, "inLanguage": "en-AU", "isPartOf": {"@id": SITE + "/#website"}, "about": {"@id": SITE + "/#business"}}]
+    if url != "/":
+        graph.append({"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
+            {"@type": "ListItem", "position": 2, "name": crumb, "item": SITE + url}]})
+    graph += extra
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, indent=1, ensure_ascii=False)
+
+def faq_schema(body):
+    qs = re.findall(r"<summary>(.*?)</summary>\s*<div>(.*?)</div>", body, re.S)
+    if not qs: return []
+    strip = lambda s: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s)).strip()
+    return [{"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": strip(q), "acceptedAnswer": {"@type": "Answer", "text": strip(a)}} for q, a in qs]}]
+
+def build():
+    for url, src, title, desc, stype, crumb in PAGES:
+        depth = url.strip("/").count("/") + (1 if url != "/" else 0)
+        prefix = "../" * depth
+        body = open(os.path.join(ROOT, "src", "pages", src), encoding="utf-8").read()
+        body = (body.replace("{{A}}", prefix).replace("{{CTA}}", CTA_URL)
+                    .replace("{{SERVICE_CARDS}}", service_cards(prefix, featured_only=True))
+                    .replace("{{ALL_SERVICE_CARDS}}", service_cards(prefix))
+                    .replace("{{SERVICES_BY_CATEGORY}}", services_by_category(prefix))
+                    .replace("{{AREAS}}", areas_block())
+                    .replace("{{QUOTE_FORM}}", quote_form())
+                    .replace("{{EMAIL}}", EMAIL))
+        extra = faq_schema(body)
+        if url == "/":
+            extra.append({"@type": "Service", "name": "Living room renovation", "serviceType": "Living room renovation", "provider": {"@id": SITE + "/#business"}, "areaServed": {"@type": "City", "name": "Sydney"},
+                          "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Living room services", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": s[1], "url": SITE + "/services/" + s[0] + "/"}} for s in SERVICES]}})
+        og_img = SITE + "/assets/images/home/living-room-renovation-luxury-01.webp"
+        page = f'''<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title>
+<meta name="description" content="{html.escape(desc)}">
+<link rel="canonical" href="{SITE}{url}">
+<meta name="theme-color" content="#121212">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{BRAND}">
+<meta property="og:title" content="{html.escape(title)}">
+<meta property="og:description" content="{html.escape(desc)}">
+<meta property="og:url" content="{SITE}{url}">
+<meta property="og:image" content="{og_img}">
+<meta property="og:locale" content="en_AU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{prefix}assets/images/brand/logo-header.webp" type="image/webp">
+<link rel="stylesheet" href="{prefix}assets/css/styles.css">
+<script type="application/ld+json">
+{schema(url, title, desc, stype, crumb, extra)}
+</script>
+</head>
+<body>
+{header(url, prefix)}
+<main id="main">
+{body}
+</main>
+{footer(prefix)}
+</body>
+</html>
+'''
+        out = os.path.join(ROOT, url.strip("/"), "index.html") if url != "/" else os.path.join(ROOT, "index.html")
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        open(out, "w", encoding="utf-8").write(page)
+        words = len(re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>", "", body, flags=re.S)).split())
+        print(f"{url:22s} {words:6d} words -> {os.path.relpath(out, ROOT)}")
+
+def sitemap():
+    urls = "".join(f"<url><loc>{SITE}{u}</loc><lastmod>2026-12-21</lastmod></url>\n" for u, *_ in PAGES)
+    open(os.path.join(ROOT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")
+    open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+
+if __name__ == "__main__":
+    build()
+    sitemap()
