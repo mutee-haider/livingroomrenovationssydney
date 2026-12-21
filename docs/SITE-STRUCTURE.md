@@ -213,7 +213,17 @@ livingroomrenovationssydney/
 ### Quote form spec (one form, on `/contact/#quote-form`)
 - Every CTA on the site links to this one form. Sends to livingroomrenovationssydney@gmail.com.
 - Fields: name, phone, email, suburb, **service** (dropdown with all 23 services + "Not sure yet / several"), **budget** (select: $6,000+ / $15,000+ / $20,000+ / $35,000+ / $50,000+ / $100,000+), project details, optional photos.
-- CTA wording (Mutee's style): **Discuss My Project**, **Get My Renovation Quote**, **Discuss My Renovation Project**, plus variants such as **Plan My Living Room Renovation**, **Book My Free Measure and Quote**, **Price My Project**. Rotate them by page: commercial pages "Get My Renovation Quote"; guides "Discuss My Project"; cost page "Price My Project"; area pages "Discuss My Renovation Project in [Area]".
+- **Header CTA (every page): "Discuss My Project"**, a button linking to `/contact/#quote-form`.
+- **Every other CTA also links to `/contact/#quote-form`.** No CTA goes anywhere else (no mailto, no separate quote page). Wording by placement:
+  - Hero button: "Get My Renovation Quote"
+  - Mid-page after pricing or process: "Discuss My Renovation Project"
+  - Final CTA block on every page: "Discuss My Project" + secondary "Get My Renovation Quote"
+  - Cost page: "Price My Project"
+  - Area pages: "Discuss My Renovation Project in [Area]"
+  - Guides: one soft in-text CTA: "Discuss My Project"
+  - Projects: "Plan My Living Room Renovation"
+- On `/contact/` itself the header button scrolls to the form; the form's submit button reads "Get My Renovation Quote".
+- In-content CTA links count as conversion links, not SEO anchors, so they may repeat across pages.
 
 ### Keyword data supplied
 | Keyword | Volume | KD | Source |
@@ -237,6 +247,7 @@ Local pack is apartment-renovation remodelers (Mr and Mrs Elias, Fine Touch Grou
 - **Luxury** and **small** service pages own their modifier only ("luxury living room renovations Sydney", "small living room renovations Sydney") and link to the homepage.
 - **Cost page** owns all cost, price and budget queries; the homepage keeps a short price summary that links to it.
 - **Split pairs, each page stays on its side:** wall removal (the structural act) vs open-plan renovation (the whole redesign); flooring installation (timber, hybrid) vs floor tiling; ceiling renovation vs plastering vs wall renovation vs feature walls; lighting installation vs electrical upgrades; structural repairs vs water damage; apartment service (hire) vs strata guide (approval how-to) vs apartment-vs-house guide (comparison).
+- **Decided:** Ryde stays under North Shore, as the client listed it (the page copy can say "Ryde and the Northern Districts"). The Sydney CBD and City region covers the wider inner city, so it doesn't compete with the Sydney CBD suburb page.
 - **Regions vs suburbs:** each region owns "living room renovations [Region]"; each suburb owns its own name. The Sydney CBD suburb page owns "Sydney CBD"; the Sydney CBD and City region owns the wider inner city (Surry Hills, Pyrmont, Redfern, Glebe). Sutherland (suburb) vs St George and Sutherland Shire (region), and Bankstown vs Canterbury-Bankstown, follow the same rule.
 - **Suburb pages** must carry real local detail (housing stock, council, strata mix, real jobs). A suburb page that would only swap the name is not published.
 - **Guides** are informational and each links up to one commercial parent.
@@ -300,7 +311,7 @@ Local pack is apartment-renovation remodelers (Mr and Mrs Elias, Fine Touch Grou
 | 35 | `/areas/sydney-cbd-and-city/` | Living room renovations Sydney CBD and City | Region page | `/areas/` | living room renovations City of Sydney (inner city) | lounge room renovations Sydney CBD and City; renovation builders Sydney CBD and City; local examples: City of Sydney area: Surry Hills, Pyrmont, Ultimo, Redfern, Glebe, Waterloo | Suburb page /areas/sydney-cbd-and-city/sydney-cbd/ owns 'Sydney CBD'; this page owns the wider inner city. | - |
 | 36 | `/areas/inner-west/` | Living room renovations Inner West | Region page | `/areas/` | living room renovations Inner West | lounge room renovations Inner West; renovation builders Inner West; local examples: Marrickville, Newtown, Leichhardt, Balmain, Ashfield, Dulwich Hill, Annandale | Only this region; its suburb pages own their own names. | - |
 | 37 | `/areas/eastern-suburbs/` | Living room renovations Eastern Suburbs | Region page | `/areas/` | living room renovations Eastern Suburbs | lounge room renovations Eastern Suburbs; renovation builders Eastern Suburbs; local examples: Randwick, Coogee, Maroubra, Bondi, Bronte, Double Bay, Paddington | Only this region; its suburb pages own their own names. | - |
-| 38 | `/areas/north-shore/` | Living room renovations North Shore | Region page | `/areas/` | living room renovations North Shore | lounge room renovations North Shore; renovation builders North Shore; local examples: Chatswood, Hornsby, Ryde, Lane Cove, Pymble, North Sydney, Mosman | Only this region; its suburb pages own their own names. Ryde is placed here per the client (it is technically the Northern Districts). | - |
+| 38 | `/areas/north-shore/` | Living room renovations North Shore | Region page | `/areas/` | living room renovations North Shore | lounge room renovations North Shore; renovation builders North Shore; local examples: Chatswood, Hornsby, Ryde, Lane Cove, Pymble, North Sydney, Mosman | Only this region; its suburb pages own their own names. Ryde stays here as the client listed it (decided); copy can say Ryde and the Northern Districts. | - |
 | 39 | `/areas/northern-beaches/` | Living room renovations Northern Beaches | Region page | `/areas/` | living room renovations Northern Beaches | lounge room renovations Northern Beaches; renovation builders Northern Beaches; local examples: Manly, Dee Why, Mona Vale, Narrabeen, Avalon Beach, Brookvale | Only this region; its suburb pages own their own names. | - |
 | 40 | `/areas/canterbury-bankstown/` | Living room renovations Canterbury-Bankstown | Region page | `/areas/` | living room renovations Canterbury-Bankstown | lounge room renovations Canterbury-Bankstown; renovation builders Canterbury-Bankstown; local examples: Bankstown, Campsie, Lakemba, Punchbowl, Revesby, Padstow | Only this region; its suburb pages own their own names. | - |
 | 41 | `/areas/st-george-and-sutherland-shire/` | Living room renovations St George and Sutherland Shire | Region page | `/areas/` | living room renovations St George and Sutherland Shire | lounge room renovations St George and Sutherland Shire; renovation builders St George and Sutherland Shire; local examples: Hurstville, Rockdale, Kogarah, Sutherland, Cronulla, Miranda, Caringbah | Only this region; its suburb pages own their own names. | - |
@@ -351,7 +362,7 @@ Local pack is apartment-renovation remodelers (Mr and Mrs Elias, Fine Touch Grou
 
 ## 6. Internal link map
 
-Also on every page: logo link to `/`, breadcrumb up to the parent, header nav (Services, Areas, Projects, Cost, Guides, About) and a **Get a free quote** button to `/contact/#quote-form`. Footer: Services hub, Areas hub, Contact, Privacy, Terms (no keyword-stuffed footer lists). Anchors below are unique to each target; vary them in body copy.
+Also on every page: logo link to `/`, breadcrumb up to the parent, header nav (Services, Areas, Projects, Cost, Guides, About) and the header CTA button **Discuss My Project** to `/contact/#quote-form`. Every page also has a final CTA block linking to the same form (see section 2 for wording). Footer: Services hub, Areas hub, Contact, Privacy, Terms (no keyword-stuffed footer lists). Anchors below are unique to each target; vary them in body copy.
 
 | URL | Links out to (in-content) | Linked from | Anchors for this page |
 |---|---|---|---|
