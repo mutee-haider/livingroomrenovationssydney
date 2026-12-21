@@ -15,6 +15,7 @@ SITE = "https://livingroomrenovationssydney.com"
 BRAND = "Living Room Renovations Sydney"
 EMAIL = "livingroomrenovationssydney@gmail.com"
 OFFICE = {"locality": "Edmondson Park", "region": "NSW", "postcode": "2174"}
+WEB3FORMS_KEY = ""  # paste the Web3Forms access key here (free key emailed from web3forms.com)
 FORM_ACTION = "https://formsubmit.co/" + EMAIL  # sends each enquiry to the business inbox
 CTA_URL = "#quote-form"  # every page carries the quote form, so CTAs jump to it on the same page
 
@@ -143,7 +144,7 @@ def budget_options():
     return '<option value="">Choose a budget</option>\n' + "\n".join(f"<option>{b}</option>" for b in BUDGETS) + "\n<option>Not sure yet</option>"
 
 def quote_form(url="/contact-us/", heading_id="quote-form"):
-    return f'''<form class="quote-form" id="{heading_id}" action="{FORM_ACTION}" method="POST" enctype="multipart/form-data">
+    return f'''<form class="quote-form" id="{heading_id}" data-w3f="{WEB3FORMS_KEY}" data-email="{EMAIL}" action="{FORM_ACTION}" method="POST" enctype="multipart/form-data">
 <input type="hidden" name="_subject" value="New living room renovation enquiry">
 <input type="hidden" name="_template" value="table">
 <input type="hidden" name="_next" value="{SITE}{url}?sent=1#quote-form">
@@ -166,6 +167,7 @@ def quote_form(url="/contact-us/", heading_id="quote-form"):
 <label class="full"><span>Photos of the room <span class="opt">(optional, up to 5 MB)</span></span><input type="file" name="attachment" accept="image/*"></label>
 </div>
 <button class="btn" type="submit">Get My Renovation Quote</button>
+<div class="form-status" role="status" aria-live="polite" hidden></div>
 <p class="form-note">We reply by email, usually within one business day. Your details are only used to answer your enquiry. Read our <a href="/privacy-policy/">privacy policy</a>.</p>
 </form>'''
 

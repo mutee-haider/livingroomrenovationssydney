@@ -313,3 +313,7 @@ p:last-child, ul:last-child, ol:last-child { margin-bottom: 0; }
 .quote-form input:focus, .quote-form select:focus, .quote-form textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,168,67,.18); background-color: #171512; }
 .quote-form .btn { justify-self: stretch; width: 100%; padding: 1.1rem; font-size: 0.86rem; }
 @media (min-width: 700px) { .quote-form .btn { justify-self: start; width: auto; padding: 1.05rem 2.4rem; } }
+.form-status { border-radius: 10px; padding: 0.9rem 1rem; font-size: 0.92rem; }
+.form-status.ok { background: rgba(212,168,67,.12); border: 1px solid var(--gold); color: var(--head); }
+.form-status.err { background: rgba(200,70,50,.12); border: 1px solid #c8553d; color: var(--head); }
+.quote-form button[disabled] { opacity: .7; cursor: wait; }
