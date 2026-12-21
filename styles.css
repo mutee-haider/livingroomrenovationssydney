@@ -236,3 +236,5 @@ caption { color: var(--gold); letter-spacing: 0.04em; }
 .img-box { border-radius: 4px; }
 .card, .areas > div, details, .calc, .table-wrap, .quote-form, .map-ph { border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+h1, h2, h3, h4, summary, .footer-brand, .footer-h, .card h3, .areas h3 { color: #ffffff !important; }
+h1, h2, h3 { font-weight: 600; }
