@@ -39,8 +39,11 @@
         var w = new FormData();
         data.forEach(function (v, k) { if (k.charAt(0) !== '_' && !(v instanceof File)) w.append(k, v); });
         w.append('access_key', key); w.append('subject', 'New living room renovation enquiry'); w.append('from_name', 'Website quote form');
-        if (data.get('attachment') && data.get('attachment').size) w.append('note', 'Customer attached a photo: a copy was also sent through the backup service.');
-        first = post('https://api.web3forms.com/submit', w);
+        var hasPhoto = data.get('attachment') && data.get('attachment').size;
+        if (hasPhoto) w.append('note', 'Customer attached a photo: it arrives in a second email through FormSubmit.');
+        first = post('https://api.web3forms.com/submit', w).then(function (j) {
+          if (hasPhoto) post('https://formsubmit.co/ajax/' + form.dataset.email, data).catch(function () {});
+          return j; });
       } else { first = Promise.reject(); }
       first.catch(function () { return post('https://formsubmit.co/ajax/' + form.dataset.email, data); })
         .then(function () {
