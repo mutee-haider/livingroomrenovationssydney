@@ -255,3 +255,7 @@ body { padding-bottom: 52px; }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn, .card, .svc-card img { transition: none; } }
 .site-footer .btn, .site-footer .btn:hover { color: var(--on-gold); }
+
+/* Quote form band shown at the end of every page */
+.quote-band { border-top: 1px solid var(--line); background: radial-gradient(120% 80% at 100% 0%, rgba(212,168,67,0.10), transparent 60%), var(--bg); }
+.quote-band .steps { margin-bottom: 1.2rem; }

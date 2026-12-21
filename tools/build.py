@@ -6,17 +6,17 @@ fills the shared blocks (service cards, quote form, areas list) and writes the
 finished HTML to the page's clean-URL folder (for example about-us/index.html).
 
 Run from the repo root:  python3 tools/build.py
-Edit SITE below once the live domain is confirmed.
+Every page ends with the same quote form (the contact page holds it in its own layout).
 """
 import json, os, re, html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://www.livingroomrenovationssydney.com.au"  # [BUSINESS TO CONFIRM: live domain]
+SITE = "https://livingroomrenovationssydney.com"
 BRAND = "Living Room Renovations Sydney"
 EMAIL = "livingroomrenovationssydney@gmail.com"
 OFFICE = {"locality": "Edmondson Park", "region": "NSW", "postcode": "2174"}
 FORM_ACTION = "https://formsubmit.co/" + EMAIL  # sends each enquiry to the business inbox
-CTA_URL = "/contact-us/#quote-form"
+CTA_URL = "#quote-form"  # every page carries the quote form, so CTAs jump to it on the same page
 
 NAV = [("Home", "/"), ("Projects", "/projects/"), ("Services", "/services/"),
        ("Locations", "/locations/"), ("About", "/about-us/"), ("Blog", "/blog/")]
@@ -66,7 +66,7 @@ BUDGETS = ["$6,000+", "$15,000+", "$20,000+", "$35,000+", "$50,000+", "$100,000+
 PAGES = [
  ("/", "home.html",
   "Living Room Renovation Sydney | Luxury to Budget Renovations",
-  "Living room renovations Sydney wide, from $6,000 refreshes to $100,000+ luxury and open-plan builds. NSW approved team. Discuss your project today.",
+  "Living room renovations Sydney wide, from $6,000 refreshes to $100,000+ luxury and open-plan builds. NSW licensed team. Discuss your project today.",
   "WebPage", "Home"),
  ("/services/", "services.html",
   "Our Living Room Services | Living Room Renovations Sydney",
@@ -78,7 +78,7 @@ PAGES = [
   "CollectionPage", "Projects"),
  ("/about-us/", "about-us.html",
   "About Us | Living Room Renovations Sydney, Edmondson Park",
-  "Meet Living Room Renovations Sydney: an NSW approved renovation team with head office in Edmondson Park, renovating living rooms across Sydney.",
+  "Meet Living Room Renovations Sydney: an NSW licensed renovation team with head office in Edmondson Park, renovating living rooms across Sydney.",
   "AboutPage", "About Us"),
  ("/contact-us/", "contact-us.html",
   "Get a Living Room Renovation Quote Sydney | Contact Us",
@@ -142,16 +142,17 @@ def service_options():
 def budget_options():
     return '<option value="">Choose a budget</option>\n' + "\n".join(f"<option>{b}</option>" for b in BUDGETS) + "\n<option>Not sure yet</option>"
 
-def quote_form(heading_id="quote-form"):
+def quote_form(url="/contact-us/", heading_id="quote-form"):
     return f'''<form class="quote-form" id="{heading_id}" action="{FORM_ACTION}" method="POST" enctype="multipart/form-data">
 <input type="hidden" name="_subject" value="New living room renovation enquiry">
 <input type="hidden" name="_template" value="table">
-<input type="hidden" name="_next" value="{SITE}/contact-us/?sent=1#quote-form">
+<input type="hidden" name="_next" value="{SITE}{url}?sent=1#quote-form">
+<input type="hidden" name="page" value="{SITE}{url}">
 <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 <div class="form-grid">
 <label>Full name<input name="name" autocomplete="name" required></label>
 <label>Email<input type="email" name="email" autocomplete="email" required></label>
-<label>Phone<input type="tel" name="phone" autocomplete="tel" required></label>
+<labelNone><span>Phone <span class="opt">(optional)</span></span><input type="tel" name="phone" autocomplete="tel"></label>
 <label>Suburb<input name="suburb" autocomplete="address-level2" placeholder="e.g. Liverpool" required></label>
 <label>Service you need<select name="service" required>
 {service_options()}
@@ -159,14 +160,44 @@ def quote_form(heading_id="quote-form"):
 <label>Your budget<select name="budget" required>
 {budget_options()}
 </select></label>
-<label>Property type <span class="opt">(optional)</span><select name="property_type"><option value="">Choose one</option><option>House</option><option>Apartment or unit (strata)</option><option>Townhouse</option><option>Terrace or heritage home</option><option>Other</option></select></label>
-<label>When would you like to start? <span class="opt">(optional)</span><select name="timeframe"><option value="">Choose one</option><option>As soon as possible</option><option>In 1 to 3 months</option><option>In 3 to 6 months</option><option>Just planning for now</option></select></label>
+<labelNone><span>Property type <span class="opt">(optional)</span></span><select name="property_type"><option value="">Choose one</option><option>House</option><option>Apartment or unit (strata)</option><option>Townhouse</option><option>Terrace or heritage home</option><option>Other</option></select></label>
+<labelNone><span>When would you like to start? <span class="opt">(optional)</span></span><select name="timeframe"><option value="">Choose one</option><option>As soon as possible</option><option>In 1 to 3 months</option><option>In 3 to 6 months</option><option>Just planning for now</option></select></label>
 <label class="full">Tell us about your living room<textarea name="message" placeholder="Room size, what you'd like changed, anything that worries you (walls, strata, old ceilings)..." required></textarea></label>
-<label class="full">Photos of the room <span class="opt">(optional, up to 5 MB)</span><input type="file" name="attachment" accept="image/*"></label>
+<label class="full"><span>Photos of the room <span class="opt">(optional, up to 5 MB)</span></span><input type="file" name="attachment" accept="image/*"></label>
 </div>
 <button class="btn" type="submit">Get My Renovation Quote</button>
 <p class="form-note">We reply by email, usually within one business day. Your details are only used to answer your enquiry. Read our <a href="/privacy-policy/">privacy policy</a>.</p>
 </form>'''
+
+def quote_band(url):
+    return f'''<section class="section quote-band" id="quote" aria-labelledby="quote-band-h">
+<div class="wrap">
+<div class="split" style="align-items:start">
+<div>
+<p class="eyebrow">Free, itemised quote</p>
+<h2 id="quote-band-h">Discuss Your Living Room Renovation Project</h2>
+<p class="answer">Tell us about your room, pick a service and a budget, and add a photo if you can. We reply by email, usually within one business day, and the site visit and quote are free.</p>
+<h3>What happens after you send the form</h3>
+<ol class="steps">
+<li><strong>We reply by email</strong> with first thoughts and any questions about the room.</li>
+<li><strong>Site visit and measure.</strong> We check floors, walls, wiring, ceilings and any strata or heritage rules.</li>
+<li><strong>Itemised quote.</strong> Every trade, quantity, inclusion and exclusion in writing.</li>
+<li><strong>Plan and start.</strong> Selections, approvals and a start date that suits you.</li>
+</ol>
+<ul class="ticks">
+<li>NSW licensed and ABN registered, with written contracts for every job</li>
+<li>Living rooms only, from $6,000 refreshes to $100,000+ luxury builds</li>
+<li>Head office in Edmondson Park, working across Greater Sydney</li>
+</ul>
+<p class="muted">Prefer email? Write to <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+</div>
+<div>
+<div id="sent-notice" class="notice" hidden>Thanks, your enquiry has been sent. We'll be in touch by email soon.</div>
+{quote_form(url)}
+</div>
+</div>
+</div>
+</section>'''
 
 def header(url, prefix):
     items = "".join(f'<li><a href="{u}"{" aria-current=\"page\"" if u == url else ""}>{n}</a></li>' for n, u in NAV)
@@ -190,7 +221,7 @@ def footer(prefix):
 <div class="wrap footer-grid">
 <div class="footer-brand">
 <a class="logo-badge" href="/"><img src="{img(prefix, "brand/logo-header.webp")}" alt="{BRAND} logo" width="320" height="235" loading="lazy"></a>
-<p>Living rooms, lounge rooms and open-plan living areas renovated across Sydney by one NSW approved team, from the first measure to handover.</p>
+<p>Living rooms, lounge rooms and open-plan living areas renovated across Sydney by one NSW licensed team, from the first measure to handover.</p>
 <p><strong>Head office</strong><br>Edmondson Park, Sydney NSW 2174</p>
 <p><strong>Email</strong><br><a href="mailto:{EMAIL}">{EMAIL}</a></p>
 <a class="btn btn-sm footer-cta" href="{CTA_URL}">Discuss My Renovation Project</a>
@@ -213,6 +244,7 @@ def business_schema():
         "address": {"@type": "PostalAddress", "addressLocality": OFFICE["locality"], "addressRegion": OFFICE["region"], "postalCode": OFFICE["postcode"], "addressCountry": "AU"},
         "areaServed": [{"@type": "City", "name": "Sydney"}] + [{"@type": "Place", "name": r[1] + ", Sydney NSW"} for r in REGIONS],
         "priceRange": "$6,000 - $100,000+",
+        "description": "NSW licensed, ABN-registered living room renovation business based in Edmondson Park, renovating living rooms, lounge rooms and open-plan living areas across Greater Sydney.",
         "knowsAbout": ["Living room renovation", "Open-plan living", "Custom cabinetry", "Media walls", "Flooring installation", "Ceiling renovation", "Lighting installation", "Fireplace renovation"],
     }
 
@@ -243,7 +275,7 @@ def build():
                     .replace("{{ALL_SERVICE_CARDS}}", service_cards(prefix))
                     .replace("{{SERVICES_BY_CATEGORY}}", services_by_category(prefix))
                     .replace("{{AREAS}}", areas_block())
-                    .replace("{{QUOTE_FORM}}", quote_form())
+                    .replace("{{QUOTE_FORM}}", quote_form(url))
                     .replace("{{EMAIL}}", EMAIL))
         extra = faq_schema(body)
         if url == "/":
@@ -278,6 +310,7 @@ def build():
 {header(url, prefix)}
 <main id="main">
 {body}
+{quote_band(url) if url != "/contact-us/" else ""}
 </main>
 {footer(prefix)}
 </body>
