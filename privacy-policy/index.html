@@ -175,13 +175,13 @@
 <ul>
 <li>Your name and email address, plus your phone number if you choose to give it.</li>
 <li>Your suburb, property type and the service, budget and timeframe you select.</li>
-<li>The details you write about your living room, and any photos you attach.</li>
+<li>The details you write about your living room, and any photos you email to us.</li>
 <li>Anything you send us later by email while we prepare or carry out your project.</li>
 </ul>
 <p>We don't ask for payment details through this website.</p>
 
 <h2>How the quote form works and where your information is saved</h2>
-<p>When you press the submit button, your form entries and any photo are sent through Web3Forms (web3forms.com), with FormSubmit (formsubmit.co) as a backup if the first service is unavailable. These third-party form services deliver them as an email to our business inbox, livingroomrenovationssydney@gmail.com. That inbox is a Google Gmail account, so your enquiry is stored on Google's servers, which may be located outside Australia. FormSubmit processes the submission to deliver it; please see FormSubmit's own privacy terms for how it handles data in transit.</p>
+<p>When you press the submit button, your form entries are sent through Web3Forms (web3forms.com), a third-party form service, which delivers them as an email to our business inbox, livingroomrenovationssydney@gmail.com. That inbox is a Google Gmail account, so your enquiry is stored on Google's servers, which may be located outside Australia. Web3Forms processes the submission to deliver it; please see Web3Forms' own privacy terms for how it handles data in transit.</p>
 <p>We keep enquiry emails for as long as we need them to answer you, prepare a quote and, if you become a client, carry out and support your project and meet our record-keeping obligations under NSW home building law and tax law. If you don't go ahead, you can ask us to delete your enquiry at any time.</p>
 
 <h2>How we use your information</h2>
@@ -222,7 +222,7 @@
 <div>
 <p class="eyebrow">Free, itemised quote</p>
 <h2 id="quote-band-h">Discuss Your Living Room Renovation Project</h2>
-<p class="answer">Tell us about your room, pick a service and a budget, and add a photo if you can. We reply by email, usually within one business day, and the site visit and quote are free.</p>
+<p class="answer">Tell us about your room, pick a service and a budget, and we'll ask for photos by email. We reply by email, usually within one business day, and the site visit and quote are free.</p>
 <h3>What happens after you send the form</h3>
 <ol class="steps">
 <li><strong>We reply by email</strong> with first thoughts and any questions about the room.</li>
@@ -239,12 +239,13 @@
 </div>
 <div>
 <div id="sent-notice" class="notice" hidden>Thanks, your enquiry has been sent. We'll be in touch by email soon.</div>
-<form class="quote-form" id="quote-form" data-w3f="" data-email="livingroomrenovationssydney@gmail.com" action="https://formsubmit.co/livingroomrenovationssydney@gmail.com" method="POST" enctype="multipart/form-data">
-<input type="hidden" name="_subject" value="New living room renovation enquiry">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_next" value="https://livingroomrenovationssydney.com/privacy-policy/?sent=1#quote-form">
+<form class="quote-form" id="quote-form" data-email="livingroomrenovationssydney@gmail.com" action="https://api.web3forms.com/submit" method="POST">
+<input type="hidden" name="access_key" value="">
+<input type="hidden" name="subject" value="New living room renovation enquiry">
+<input type="hidden" name="from_name" value="Website quote form">
+<input type="hidden" name="redirect" value="https://livingroomrenovationssydney.com/privacy-policy/?sent=1#quote-form">
 <input type="hidden" name="page" value="https://livingroomrenovationssydney.com/privacy-policy/">
-<input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 <div class="form-grid">
 <label>Full name<input name="name" autocomplete="name" required></label>
 <label>Email<input type="email" name="email" autocomplete="email" required></label>
@@ -292,7 +293,6 @@
 <label><span>Property type <span class="opt">(optional)</span></span><select name="property_type"><option value="">Choose one</option><option>House</option><option>Apartment or unit (strata)</option><option>Townhouse</option><option>Terrace or heritage home</option><option>Other</option></select></label>
 <label><span>Preferred start <span class="opt">(optional)</span></span><select name="timeframe"><option value="">Choose one</option><option>As soon as possible</option><option>In 1 to 3 months</option><option>In 3 to 6 months</option><option>Just planning for now</option></select></label>
 <label class="full">Tell us about your living room<textarea name="message" placeholder="Room size, what you'd like changed, anything that worries you (walls, strata, old ceilings)..." required></textarea></label>
-<label class="full"><span>Photos of the room <span class="opt">(optional, up to 5 MB)</span></span><input type="file" name="attachment" accept="image/*"></label>
 </div>
 <button class="btn" type="submit">Get My Renovation Quote</button>
 <div class="form-status" role="status" aria-live="polite" hidden></div>

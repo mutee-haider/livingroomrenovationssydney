@@ -16,7 +16,7 @@ BRAND = "Living Room Renovations Sydney"
 EMAIL = "livingroomrenovationssydney@gmail.com"
 OFFICE = {"locality": "Edmondson Park", "region": "NSW", "postcode": "2174"}
 WEB3FORMS_KEY = ""  # paste the Web3Forms access key here (free key emailed from web3forms.com)
-FORM_ACTION = "https://formsubmit.co/" + EMAIL  # sends each enquiry to the business inbox
+FORM_ACTION = "https://api.web3forms.com/submit"  # Web3Forms emails each enquiry to the business inbox
 CTA_URL = "#quote-form"  # every page carries the quote form, so CTAs jump to it on the same page
 
 NAV = [("Home", "/"), ("Projects", "/projects/"), ("Services", "/services/"),
@@ -144,12 +144,13 @@ def budget_options():
     return '<option value="">Choose a budget</option>\n' + "\n".join(f"<option>{b}</option>" for b in BUDGETS) + "\n<option>Not sure yet</option>"
 
 def quote_form(url="/contact-us/", heading_id="quote-form"):
-    return f'''<form class="quote-form" id="{heading_id}" data-w3f="{WEB3FORMS_KEY}" data-email="{EMAIL}" action="{FORM_ACTION}" method="POST" enctype="multipart/form-data">
-<input type="hidden" name="_subject" value="New living room renovation enquiry">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_next" value="{SITE}{url}?sent=1#quote-form">
+    return f'''<form class="quote-form" id="{heading_id}" data-email="{EMAIL}" action="{FORM_ACTION}" method="POST">
+<input type="hidden" name="access_key" value="{WEB3FORMS_KEY}">
+<input type="hidden" name="subject" value="New living room renovation enquiry">
+<input type="hidden" name="from_name" value="Website quote form">
+<input type="hidden" name="redirect" value="{SITE}{url}?sent=1#quote-form">
 <input type="hidden" name="page" value="{SITE}{url}">
-<input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 <div class="form-grid">
 <label>Full name<input name="name" autocomplete="name" required></label>
 <label>Email<input type="email" name="email" autocomplete="email" required></label>
@@ -164,7 +165,6 @@ def quote_form(url="/contact-us/", heading_id="quote-form"):
 <label><span>Property type <span class="opt">(optional)</span></span><select name="property_type"><option value="">Choose one</option><option>House</option><option>Apartment or unit (strata)</option><option>Townhouse</option><option>Terrace or heritage home</option><option>Other</option></select></label>
 <label><span>Preferred start <span class="opt">(optional)</span></span><select name="timeframe"><option value="">Choose one</option><option>As soon as possible</option><option>In 1 to 3 months</option><option>In 3 to 6 months</option><option>Just planning for now</option></select></label>
 <label class="full">Tell us about your living room<textarea name="message" placeholder="Room size, what you'd like changed, anything that worries you (walls, strata, old ceilings)..." required></textarea></label>
-<label class="full"><span>Photos of the room <span class="opt">(optional, up to 5 MB)</span></span><input type="file" name="attachment" accept="image/*"></label>
 </div>
 <button class="btn" type="submit">Get My Renovation Quote</button>
 <div class="form-status" role="status" aria-live="polite" hidden></div>
@@ -178,7 +178,7 @@ def quote_band(url):
 <div>
 <p class="eyebrow">Free, itemised quote</p>
 <h2 id="quote-band-h">Discuss Your Living Room Renovation Project</h2>
-<p class="answer">Tell us about your room, pick a service and a budget, and add a photo if you can. We reply by email, usually within one business day, and the site visit and quote are free.</p>
+<p class="answer">Tell us about your room, pick a service and a budget, and we'll ask for photos by email. We reply by email, usually within one business day, and the site visit and quote are free.</p>
 <h3>What happens after you send the form</h3>
 <ol class="steps">
 <li><strong>We reply by email</strong> with first thoughts and any questions about the room.</li>
