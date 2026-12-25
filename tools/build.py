@@ -172,7 +172,7 @@ def area_guide():
         note = REGION_NOTES.get(slug, "")
         links = ", ".join(f'<a href="/locations/sydney/{s}/">{n}</a>' for s, n in subs)
         note_html = f'<p class="note">{html.escape(note)}</p>' if note else ""
-        out.append(f'<div class="area"><h3><a href="/locations/sydney/{slug}/">{name}</a></h3>{note_html}<p><span class="sub-l">Local pages:</span> {links}</p></div>')
+        out.append(f'<div class="area"><h3><a href="/locations/sydney/{slug}/">{name}</a></h3>{note_html}<p>{links}</p></div>')
     return '<div class="areas area-guide">' + "\n".join(out) + "</div>"
 
 def service_options():
