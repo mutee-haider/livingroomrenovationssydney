@@ -153,6 +153,17 @@ _svc_names = {s[0]: s[1] for s in SERVICES}
 for _slug, _t, _d in SERVICE_PAGES:
     PAGES.append(("/services/" + _slug + "/", "services/" + _slug + ".html", _t, _d, "WebPage", _svc_names[_slug]))
 
+# Blog posts built so far: (slug, title, description, breadcrumb, published). Source file: src/pages/blog/{slug}.html
+BLOG_POSTS = [
+ ("living-room-renovation-timeline",
+  "Living Room Renovation Timeline Australia: Stages & Steps",
+  "Living room renovation timeline: refreshes take 2-5 days on site, upgrades 1-3 weeks, structural work 4-10 weeks plus approvals. See every stage.",
+  "Living Room Renovation Timeline", "2026-12-25"),
+]
+BLOG_META = {"/blog/" + b[0] + "/": b for b in BLOG_POSTS}
+for _slug, _t, _d, _c, _pub in BLOG_POSTS:
+    PAGES.append(("/blog/" + _slug + "/", "blog/" + _slug + ".html", _t, _d, "WebPage", _c))
+
 # Served by the host for any missing URL. Built with absolute paths, noindex, and kept out of the sitemap.
 ERROR_PAGE = ("/404.html", "404.html", "Page Not Found | Living Room Renovations Sydney",
               "Sorry, this page isn't here. Find living room renovation services, areas we serve and our quote form.", "WebPage", "Page not found")
@@ -161,6 +172,7 @@ ERROR_PAGE = ("/404.html", "404.html", "Page Not Found | Living Room Renovations
 DEFAULT_LASTMOD = "2026-12-21"
 LASTMOD = {"/services/": "2026-12-25", "/locations/": "2026-12-25", "/terms/": "2026-12-25"}
 LASTMOD.update({"/services/" + s[0] + "/": "2026-12-25" for s in SERVICE_PAGES})
+LASTMOD.update({"/blog/" + b[0] + "/": b[4] for b in BLOG_POSTS})
 
 def img(prefix, path):
     return prefix + "assets/images/" + path
@@ -349,6 +361,8 @@ def schema(url, title, desc, stype, crumb, extra):
         trail = [("Home", SITE + "/")]
         if url.startswith("/services/") and url != "/services/":
             trail.append(("Services", SITE + "/services/"))
+        if url.startswith("/blog/") and url != "/blog/":
+            trail.append(("Blog", SITE + "/blog/"))
         trail.append((crumb, SITE + url))
         graph.append({"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(trail)]})
@@ -426,6 +440,12 @@ def build():
         og_img = SITE + "/assets/images/home/living-room-renovation-luxury-01.webp"
         hero = re.search(r'<img[^>]*?src="[^"]*?assets/images/([^"]+?\.webp)"', body)
         if hero and url != "/": og_img = SITE + "/assets/images/" + hero.group(1)
+        if url in BLOG_META:
+            _h1 = re.search(r"<h1>(.*?)</h1>", body, re.S)
+            extra.append({"@type": "BlogPosting", "@id": SITE + url + "#article", "headline": html.unescape(re.sub(r"<[^>]+>", "", _h1.group(1))) if _h1 else title,
+                          "description": desc, "image": og_img, "datePublished": BLOG_META[url][4], "dateModified": LASTMOD.get(url, DEFAULT_LASTMOD),
+                          "author": {"@id": SITE + "/#business"}, "publisher": {"@id": SITE + "/#business"}, "mainEntityOfPage": {"@id": SITE + url + "#webpage"},
+                          "inLanguage": "en-AU", "wordCount": len(re.sub(r"<[^>]+>", " ", body).split())})
         if is_error:
             canonical, ld_json = '<meta name="robots" content="noindex, follow">', ""
         else:

@@ -289,6 +289,7 @@ p:last-child, ul:last-child, ol:last-child { margin-bottom: 0; }
   .table-wrap { overflow: visible; }
   .table-wrap table, .table-wrap tbody { display: block; width: 100%; min-width: 0; }
   .table-wrap thead { display: none; }
+  .table-wrap caption { display: block; width: 100%; box-sizing: border-box; }
   .table-wrap tbody tr { display: block; padding: 0.6rem 0; border-top: 1px solid var(--line-soft); }
   .table-wrap tbody td { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.8rem; border: 0; padding: 0.35rem 0.9rem; }
   .table-wrap tbody td::before { content: attr(data-l); color: var(--gold); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700; padding-top: 0.2rem; }
@@ -333,3 +334,7 @@ p:last-child, ul:last-child, ol:last-child { margin-bottom: 0; }
 /* ---------- Paired CTA buttons ---------- */
 .cta-band .btn-row { margin: 0; }
 @media (min-width: 900px) { .cta-band.slim .btn-row { flex-wrap: nowrap; } }
+
+/* ---------- Blog posts ---------- */
+.byline { color: var(--muted); font-size: 0.88rem; letter-spacing: 0.02em; margin: 0.2rem 0 1.4rem; }
+.note-line { color: var(--ink); font-size: 0.95rem; margin: 1.1rem 0 0; }
