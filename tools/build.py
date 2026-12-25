@@ -118,6 +118,28 @@ PAGES = [
   "WebPage", "Website Terms"),
 ]
 
+# Service pages built so far: (slug, title, description). Source file: src/pages/services/{slug}.html
+SERVICE_PAGES = [
+ ("open-plan-living-renovation",
+  "Open Plan Living Renovation Sydney | Open Plan Living Rooms",
+  "Open plan living renovation in Sydney, from load bearing wall removal to living and dining room renovations. One licensed team, one itemised quote."),
+ ("living-room-extension",
+  "Living Room Extension Sydney | Rear & Family Room Extensions",
+  "Living room extension in Sydney: rear living and family room extensions designed, approved and built by one team. Costs, CDC vs DA, timelines. Free quote."),
+ ("garage-to-living-room-conversion",
+  "Garage to Living Room Conversion Sydney | Garage Conversions",
+  "Garage to living room conversion in Sydney with garage conversion approval in NSW handled: slab, insulation, windows and finishes. Get a free quote."),
+ ("living-room-ceiling-renovation",
+  "Living Room Ceiling Renovation Sydney | Ceiling Replacement",
+  "Living room ceiling renovation in Sydney: sagging ceiling replacement, cornices, bulkheads and coffered ceilings, with replacement cost guidance. Free quote."),
+ ("living-room-popcorn-ceiling-removal",
+  "Popcorn Ceiling Removal Sydney | Textured Ceiling Removal",
+  "Popcorn ceiling removal in Sydney with asbestos testing first, then safe removal, a smooth plaster finish and paint. Stipple ceilings too. Free quote."),
+]
+_svc_names = {s[0]: s[1] for s in SERVICES}
+for _slug, _t, _d in SERVICE_PAGES:
+    PAGES.append(("/services/" + _slug + "/", "services/" + _slug + ".html", _t, _d, "WebPage", _svc_names[_slug]))
+
 # Served by the host for any missing URL. Built with absolute paths, noindex, and kept out of the sitemap.
 ERROR_PAGE = ("/404.html", "404.html", "Page Not Found | Living Room Renovations Sydney",
               "Sorry, this page isn't here. Find living room renovation services, areas we serve and our quote form.", "WebPage", "Page not found")
@@ -125,6 +147,7 @@ ERROR_PAGE = ("/404.html", "404.html", "Page Not Found | Living Room Renovations
 # Last real content change for each page in the sitemap (pages not listed use DEFAULT_LASTMOD).
 DEFAULT_LASTMOD = "2026-12-21"
 LASTMOD = {"/services/": "2026-12-25", "/locations/": "2026-12-25", "/terms/": "2026-12-25"}
+LASTMOD.update({"/services/" + s[0] + "/": "2026-12-25" for s in SERVICE_PAGES})
 
 def img(prefix, path):
     return prefix + "assets/images/" + path
@@ -164,6 +187,19 @@ def areas_block():
         links = ", ".join(f'<a href="/locations/sydney/{s}/">{n}</a>' for s, n in subs)
         out.append(f'<div class="area"><h3><a href="/locations/sydney/{slug}/">{name}</a></h3><p>{links}</p></div>')
     return '<div class="areas">' + "\n".join(out) + "</div>"
+
+def related_cards(prefix, slugs):
+    """Cards for related live service pages, using the same look as the services hub."""
+    by = {s[0]: s for s in SERVICES}
+    out = []
+    for slug in [x.strip() for x in slugs.split(",") if x.strip()]:
+        _, name, line, cat, image = by[slug]
+        if image:
+            pic = f'<img src="{img(prefix, "services/" + slug + "/" + image)}" alt="{html.escape(name)} in a Sydney living room" width="1536" height="1024" loading="lazy" decoding="async">'
+        else:
+            pic = f'<div class="no-img" aria-hidden="true">{name[0]}</div>'
+        out.append(f'<a class="card svc-card" href="/services/{slug}/">{pic}<div class="body"><h3>{name}</h3><p>{line}</p><span class="more">View service</span></div></a>')
+    return '<div class="cards">' + "\n".join(out) + "</div>"
 
 def area_guide():
     """Region cards for the Locations page: region link, local note and suburb links, all driven by REGIONS."""
@@ -297,9 +333,12 @@ def schema(url, title, desc, stype, crumb, extra):
              {"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": BRAND, "inLanguage": "en-AU", "publisher": {"@id": SITE + "/#business"}},
              {"@type": stype, "@id": SITE + url + "#webpage", "url": SITE + url, "name": title, "description": desc, "inLanguage": "en-AU", "isPartOf": {"@id": SITE + "/#website"}, "about": {"@id": SITE + "/#business"}}]
     if url != "/":
+        trail = [("Home", SITE + "/")]
+        if url.startswith("/services/") and url != "/services/":
+            trail.append(("Services", SITE + "/services/"))
+        trail.append((crumb, SITE + url))
         graph.append({"@type": "BreadcrumbList", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
-            {"@type": "ListItem", "position": 2, "name": crumb, "item": SITE + url}]})
+            {"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(trail)]})
     graph += extra
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, indent=1, ensure_ascii=False)
 
@@ -361,7 +400,12 @@ def build():
                     .replace("{{SUBURB_COUNT}}", str(sum(len(r[2]) for r in REGIONS)))
                     .replace("{{QUOTE_FORM}}", quote_form(url))
                     .replace("{{EMAIL}}", EMAIL))
+        body = re.sub(r"\{\{RELATED:([^}]+)\}\}", lambda m: related_cards(prefix, m.group(1)), body)
         extra = faq_schema(body)
+        if url.startswith("/services/") and url != "/services/":
+            extra.append({"@type": "Service", "@id": SITE + url + "#service", "name": crumb, "serviceType": crumb, "url": SITE + url,
+                          "provider": {"@id": SITE + "/#business"}, "areaServed": {"@type": "City", "name": "Sydney"},
+                          "description": desc})
         if url == "/":
             extra.append({"@type": "Service", "name": "Living room renovation", "serviceType": "Living room renovation", "provider": {"@id": SITE + "/#business"}, "areaServed": {"@type": "City", "name": "Sydney"},
                           "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Living room services", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": s[1], "url": SITE + "/services/" + s[0] + "/"}} for s in SERVICES]}})

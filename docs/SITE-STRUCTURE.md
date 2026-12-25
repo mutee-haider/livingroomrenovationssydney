@@ -2,7 +2,9 @@
 
 Built with the seo-content-writing-skill (Section 20 new-site build, Section 11 architecture, 10.2 cannibalization) from the client's brief and the research sheet Mutee pasted (59 columns: SERP and competitor analysis, content gap analysis, Koray blueprint, 4,100+ keyword rows with tier/cluster/intent/priority, Sydney SA4/LGA location table).
 
-**Status (25 Dec 2026):** built and live in the repo: homepage, services hub, projects, about, contact, blog hub, privacy policy, locations hub, website terms and the 404 page (`404.html`, noindex, absolute paths). Every other page is still a folder with a blank `index.html`.
+**Status (25 Dec 2026):** built and live in the repo: homepage, services hub, projects, about, contact, blog hub, privacy policy, locations hub, website terms, the 404 page (`404.html`, noindex, absolute paths) and five service pages: open-plan living renovation, living room extension, garage-to-living room conversion, living room ceiling renovation and popcorn ceiling removal (source in `src/pages/services/`, listed in `SERVICE_PAGES` in `tools/build.py`). Every other page is still a folder with a blank `index.html`.
+
+**Link when published** (planned links held back from the five service pages until these pages have content): open-plan -> flooring installation, lighting installation, blog: is my wall load bearing, blog: council approval NSW; extension -> skylight installation, blog: council approval NSW; garage conversion -> flooring installation, window replacement, blog: council approval NSW; ceiling renovation -> plastering, lighting installation, blog: asbestos in home renovations NSW; popcorn ceiling removal -> plastering, painting, blog: asbestos in home renovations NSW. Also link open-plan <-> dining room renovations once that page is written.
 
 ## 1. Folder tree
 
