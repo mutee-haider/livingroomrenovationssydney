@@ -148,6 +148,9 @@ SERVICE_PAGES = [
  ("living-room-popcorn-ceiling-removal",
   "Popcorn Ceiling Removal Sydney | Textured Ceiling Removal",
   "Popcorn ceiling removal in Sydney with asbestos testing first, then safe removal, a smooth plaster finish and paint. Stipple ceilings too. Free quote."),
+ ("living-room-plastering",
+  "Living Room Plastering Sydney | Plaster & Cornice Repair",
+  "Living room plastering in Sydney: patching cracks, plaster and cornice repair, wall relining and Level 5 finishes, with cost guidance. Free quote."),
 ]
 _svc_names = {s[0]: s[1] for s in SERVICES}
 for _slug, _t, _d in SERVICE_PAGES:
