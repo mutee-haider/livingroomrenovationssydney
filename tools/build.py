@@ -154,6 +154,9 @@ SERVICE_PAGES = [
  ("living-room-painting",
   "Living Room Painting Sydney | Interior & Ceiling Painting",
   "Living room painting in Sydney: walls, ceilings and trims prepared properly, colour selection help and clear living room painting prices. Free quote."),
+ ("living-room-feature-wall-installation",
+  "Feature Wall Installation Sydney | VJ Panelling & Slat Walls",
+  "Feature wall installation in Sydney: VJ panelling, timber slat walls and stone or tile feature walls, plus living room feature wall ideas and costs."),
 ]
 _svc_names = {s[0]: s[1] for s in SERVICES}
 for _slug, _t, _d in SERVICE_PAGES:
