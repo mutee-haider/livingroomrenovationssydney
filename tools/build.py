@@ -25,6 +25,7 @@ NAV = [("Home", "/"), ("Projects", "/projects/"), ("Services", "/services/"),
 # (slug, name, short line, category, image file or None)
 SERVICES = [
  ("open-plan-living-renovation", "Open-Plan Living Renovation", "Join living, dining and kitchen into one bright space, with the engineering and approvals handled.", "Layout and space", "open-plan-living-renovation-luxury-01.webp"),
+ ("dining-room-renovations", "Dining Room Renovations", "Separate dining rooms updated with new flooring, lighting, built-in storage and finishes.", "Layout and space", None),
  ("living-room-extension", "Living Room Extension", "Add floor area with a rear or side living extension designed around how your family lives.", "Layout and space", "living-room-extension-luxury-01.webp"),
  ("garage-to-living-room-conversion", "Garage-to-Living Room Conversion", "Turn an under-used garage into a finished, insulated living room or retreat.", "Layout and space", None),
  ("living-room-interior-design", "Living Room Interior Design", "Space planning, colour, materials and lighting plans before a single trade arrives.", "Layout and space", None),
