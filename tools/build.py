@@ -151,6 +151,9 @@ SERVICE_PAGES = [
  ("living-room-plastering",
   "Living Room Plastering Sydney | Plaster & Cornice Repair",
   "Living room plastering in Sydney: patching cracks, plaster and cornice repair, wall relining and Level 5 finishes, with cost guidance. Free quote."),
+ ("living-room-painting",
+  "Living Room Painting Sydney | Interior & Ceiling Painting",
+  "Living room painting in Sydney: walls, ceilings and trims prepared properly, colour selection help and clear living room painting prices. Free quote."),
 ]
 _svc_names = {s[0]: s[1] for s in SERVICES}
 for _slug, _t, _d in SERVICE_PAGES:
