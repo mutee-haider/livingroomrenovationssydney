@@ -8,9 +8,22 @@ finished HTML to the page's clean-URL folder (for example about-us/index.html).
 Run from the repo root:  python3 tools/build.py
 Every page ends with the same quote form (the contact page holds it in its own layout).
 """
-import json, os, re, html
+import json, os, re, html, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+def minify_css(css):
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    css = re.sub(r"\s+", " ", css)
+    css = re.sub(r"\s*([{};,])\s*", r"\1", css)
+    css = re.sub(r":\s+", ":", css)
+    return css.replace(";}", "}").strip()
+
+_css = open(os.path.join(ROOT, "assets/css/styles.css"), encoding="utf-8").read()
+_min = minify_css(_css)
+open(os.path.join(ROOT, "assets/css/styles.min.css"), "w", encoding="utf-8").write(_min + "\n")
+CSS_V = hashlib.md5(_min.encode()).hexdigest()[:8]
+JS_V = hashlib.md5(open(os.path.join(ROOT, "assets/js/main.js"), "rb").read()).hexdigest()[:8]
 SITE = "https://livingroomrenovationssydney.com"
 BRAND = "Living Room Renovations Sydney"
 EMAIL = "livingroomrenovationssydney@gmail.com"
@@ -284,7 +297,7 @@ def header(url, prefix):
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
 <div class="wrap header-inner">
-<a class="logo" href="/" aria-label="{BRAND} home"><span class="logo-badge"><img src="{img(prefix, "brand/logo-header.webp")}" alt="{BRAND} logo" width="320" height="235"></span><span class="logo-text">Living Room<small>Renovations Sydney</small></span></a>
+<a class="logo" href="/" aria-label="{BRAND} home"><span class="logo-badge"><img src="{img(prefix, "brand/logo-header-150.webp")}" alt="{BRAND} logo" width="150" height="110"></span><span class="logo-text">Living Room<small>Renovations Sydney</small></span></a>
 <nav class="nav" aria-label="Main"><ul>{items}</ul></nav>
 <a class="btn btn-sm header-cta" href="{CTA_URL}">Discuss My Project</a>
 <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
@@ -300,7 +313,7 @@ def footer(prefix):
     return f'''<footer class="site-footer">
 <div class="wrap footer-grid">
 <div class="footer-brand">
-<a class="logo-badge" href="/"><img src="{img(prefix, "brand/logo-header.webp")}" alt="{BRAND} logo" width="320" height="235" loading="lazy"></a>
+<a class="logo-badge" href="/"><img src="{img(prefix, "brand/logo-header-150.webp")}" alt="{BRAND} logo" width="150" height="110" loading="lazy"></a>
 <p>Living rooms, lounge rooms and open-plan living areas renovated across Sydney by one NSW licensed team, from the first measure to handover.</p>
 <p><strong>Head office</strong><br>Edmondson Park, Sydney NSW 2174</p>
 <p><strong>Email</strong><br><a href="mailto:{EMAIL}">{EMAIL}</a></p>
@@ -313,7 +326,7 @@ def footer(prefix):
 <div class="wrap copy"><span>&copy; {BRAND}. All rights reserved.</span><span>Serving Greater Sydney, NSW, Australia</span></div>
 </footer>
 <a class="mobile-cta" href="{CTA_URL}">Discuss My Project</a>
-<script src="{prefix}assets/js/main.js" defer></script>'''
+<script src="{prefix}assets/js/main.js?v={JS_V}" defer></script>'''
 
 def business_schema():
     return {
@@ -360,7 +373,7 @@ def responsive_images(page, prefix):
         if not os.path.exists(os.path.join(ROOT, small[len(prefix):])): return tag
         if "svc-card" in m.string[max(0, m.start() - 80):m.start()]:
             sizes = "(min-width: 1040px) 400px, (min-width: 700px) 50vw, 100vw"
-        elif 'fetchpriority="high"' in tag:
+        elif 'fetchpriority="high"' in tag and "hero-media" in m.string[max(0, m.start() - 60):m.start()]:
             sizes = "100vw"
         else:
             sizes = "(min-width: 900px) 600px, 100vw"
@@ -411,6 +424,8 @@ def build():
                           "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Living room services", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": s[1], "url": SITE + "/services/" + s[0] + "/"}} for s in SERVICES]}})
         hero_preload = (f'\n<link rel="preload" as="image" href="{prefix}assets/images/home/living-room-renovation-luxury-01.webp" imagesrcset="{prefix}assets/images/home/living-room-renovation-luxury-01-768.webp 768w, {prefix}assets/images/home/living-room-renovation-luxury-01.webp 1536w" imagesizes="100vw" fetchpriority="high">' if url == "/" else "")
         og_img = SITE + "/assets/images/home/living-room-renovation-luxury-01.webp"
+        hero = re.search(r'<img[^>]*?src="[^"]*?assets/images/([^"]+?\.webp)"', body)
+        if hero and url != "/": og_img = SITE + "/assets/images/" + hero.group(1)
         if is_error:
             canonical, ld_json = '<meta name="robots" content="noindex, follow">', ""
         else:
@@ -434,8 +449,8 @@ def build():
 <meta property="og:image" content="{og_img}">
 <meta property="og:locale" content="en_AU">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{prefix}assets/images/brand/logo-header.webp" type="image/webp">
-<link rel="stylesheet" href="{prefix}assets/css/styles.css">{hero_preload}
+<link rel="icon" href="{prefix}assets/images/brand/logo-header-150.webp" type="image/webp">
+<link rel="stylesheet" href="{prefix}assets/css/styles.min.css?v={CSS_V}">{hero_preload}
 {ld_json}
 </head>
 <body>
@@ -451,6 +466,7 @@ def build():
         out = os.path.join(ROOT, url.strip("/")) if is_error else (os.path.join(ROOT, url.strip("/"), "index.html") if url != "/" else os.path.join(ROOT, "index.html"))
         os.makedirs(os.path.dirname(out), exist_ok=True)
         page = label_table_cells(responsive_images(page, prefix))
+        if is_error: page = page.replace('href="#quote-form"', 'href="/contact-us/#quote-form"')
         open(out, "w", encoding="utf-8").write(page)
         words = len(re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>", "", body, flags=re.S)).split())
         print(f"{url:22s} {words:6d} words -> {os.path.relpath(out, ROOT)}")

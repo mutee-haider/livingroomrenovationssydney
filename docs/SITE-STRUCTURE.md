@@ -230,7 +230,7 @@ Adapted from the sheet's template, which was written for a national site:
 | Base | South West Sydney |
 | Phone, ABN, licence no. | [BUSINESS TO CONFIRM] |
 | Price: refresh | about $6,000 to $15,000+ (some quotes near $20,000 for paint, flooring and lighting) |
-| Price: structural / premium | $50,000 to $100,000+ when opening walls, adding custom joinery or a feature fireplace |
+| Price: structural / premium | $30,000 to $100,000+ when opening walls, adding custom joinery or a feature fireplace |
 | Services | 25 service pages: Mutee's exact list (items 2-23) + apartment/strata and heritage (added back by Mutee) + dining room renovations (added by Mutee). Item 1 "Living Room Renovation" is the homepage (Mutee chose this). Luxury and small living rooms are homepage sections |
 | Areas | 10 regions, 21 starting suburbs, then 8 more South West suburbs near the base |
 
