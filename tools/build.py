@@ -157,6 +157,9 @@ SERVICE_PAGES = [
  ("living-room-feature-wall-installation",
   "Feature Wall Installation Sydney | VJ Panelling & Slat Walls",
   "Feature wall installation in Sydney: VJ panelling, timber slat walls and stone or tile feature walls, plus living room feature wall ideas and costs."),
+ ("living-room-tv-media-wall-installation",
+  "TV Media Wall Installation Sydney | Media Walls & TV Units",
+  "TV media wall installation in Sydney: built-in TV walls, hidden cables, wall mounting and TV units, with licensed wiring and cost guide. Free quote."),
 ]
 _svc_names = {s[0]: s[1] for s in SERVICES}
 for _slug, _t, _d in SERVICE_PAGES:
