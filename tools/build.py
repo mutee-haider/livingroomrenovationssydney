@@ -160,6 +160,9 @@ SERVICE_PAGES = [
  ("living-room-tv-media-wall-installation",
   "TV Media Wall Installation Sydney | Media Walls & TV Units",
   "TV media wall installation in Sydney: built-in TV walls, hidden cables, wall mounting and TV units, with licensed wiring and cost guide. Free quote."),
+ ("living-room-custom-cabinetry",
+  "Custom Cabinetry Sydney | Living Room Joinery & Shelving",
+  "Custom cabinetry in Sydney: living room joinery, built-in shelving, alcove cupboards and window seats, made to measure in E0 board. Cost guide and free quote."),
 ]
 _svc_names = {s[0]: s[1] for s in SERVICES}
 for _slug, _t, _d in SERVICE_PAGES:
