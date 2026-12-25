@@ -62,6 +62,20 @@ REGIONS = [
  ("canterbury-bankstown", "Canterbury-Bankstown", [("bankstown", "Bankstown")]),
  ("st-george-and-sutherland-shire", "St George and Sutherland Shire", [("hurstville", "Hurstville"), ("rockdale", "Rockdale"), ("sutherland", "Sutherland")]),
 ]
+# One or two lines of local context per region, shown on the Locations page.
+# A region added to REGIONS without a note still appears, with its suburbs only.
+REGION_NOTES = {
+ "western-sydney": "Brick-veneer family homes sit alongside fast-growing apartment areas around Parramatta. Summer heat is the big local factor, so insulation, glazing and air conditioning often join the living room plan.",
+ "south-west-sydney": "Our home base. New estates around Oran Park, Leppington, Edmondson Park and Austral sit beside older brick homes in Liverpool, Fairfield and Campbelltown. Newer homes often have two living areas, so the work is usually lighting, joinery and flow to the alfresco rather than layout.",
+ "hills-district": "Large family homes with formal and casual living areas. Some streets back onto bushland, so new windows and doors may need to meet a bushfire attack level.",
+ "sydney-cbd-and-city": "Mostly apartments and terraces. Strata approval, lift bookings, loading docks and acoustic flooring rules shape nearly every living room job here.",
+ "inner-west": "Victorian and Federation terraces, many inside heritage conservation areas. Expect narrow access, original cornices and fireplaces worth keeping, and aircraft noise in suburbs closer to the airport.",
+ "eastern-suburbs": "A dense mix of units, semis and character homes near the coast. Strata rules, tight parking and salt air all affect how we plan and what we specify.",
+ "north-shore": "Federation and interwar homes, high-rise living around Chatswood and Ryde, and bushland edges around Hornsby. One region, three very different kinds of living room.",
+ "northern-beaches": "Coastal houses and apartments where indoor-outdoor flow, humidity and salt air guide the choice of floors, doors and hardware.",
+ "canterbury-bankstown": "Plenty of post-war brick and fibro houses. In homes built or renovated before 1990, suspect sheeting and ceilings are tested for asbestos before any work starts.",
+ "st-george-and-sutherland-shire": "Apartments around Hurstville and Rockdale, family homes across the Shire. Parts of Rockdale sit near Sydney Airport flight paths, and parts of the Shire border bushland.",
+}
 BUDGETS = ["$6,000+", "$15,000+", "$20,000+", "$35,000+", "$50,000+", "$100,000+"]
 
 # Pages built now: (url, source file, title, description, schema type, breadcrumb name)
@@ -94,7 +108,23 @@ PAGES = [
   "Privacy Policy | Living Room Renovations Sydney",
   "How Living Room Renovations Sydney collects, uses, stores and protects the information you send through our quote form and email.",
   "WebPage", "Privacy Policy"),
+ ("/locations/", "locations.html",
+  "Living Room Renovation Service Areas | Suburbs We Serve",
+  "Our living room renovation service areas: 10 Sydney regions and 29 suburbs, Edmondson Park to Manly. See the areas we serve and book a free site visit.",
+  "CollectionPage", "Locations"),
+ ("/terms/", "terms.html",
+  "Website Terms of Use | Living Room Renovations Sydney",
+  "The terms for using the Living Room Renovations Sydney website: general information, indicative prices, quotes and contracts, and your consumer rights.",
+  "WebPage", "Website Terms"),
 ]
+
+# Served by the host for any missing URL. Built with absolute paths, noindex, and kept out of the sitemap.
+ERROR_PAGE = ("/404.html", "404.html", "Page Not Found | Living Room Renovations Sydney",
+              "Sorry, this page isn't here. Find living room renovation services, areas we serve and our quote form.", "WebPage", "Page not found")
+
+# Last real content change for each page in the sitemap (pages not listed use DEFAULT_LASTMOD).
+DEFAULT_LASTMOD = "2026-12-21"
+LASTMOD = {"/services/": "2026-12-25", "/locations/": "2026-12-25", "/terms/": "2026-12-25"}
 
 def img(prefix, path):
     return prefix + "assets/images/" + path
@@ -134,6 +164,16 @@ def areas_block():
         links = ", ".join(f'<a href="/locations/sydney/{s}/">{n}</a>' for s, n in subs)
         out.append(f'<div class="area"><h3><a href="/locations/sydney/{slug}/">{name}</a></h3><p>{links}</p></div>')
     return '<div class="areas">' + "\n".join(out) + "</div>"
+
+def area_guide():
+    """Region cards for the Locations page: region link, local note and suburb links, all driven by REGIONS."""
+    out = []
+    for slug, name, subs in REGIONS:
+        note = REGION_NOTES.get(slug, "")
+        links = ", ".join(f'<a href="/locations/sydney/{s}/">{n}</a>' for s, n in subs)
+        note_html = f'<p class="note">{html.escape(note)}</p>' if note else ""
+        out.append(f'<div class="area"><h3><a href="/locations/sydney/{slug}/">{name}</a></h3>{note_html}<p><span class="sub-l">Local pages:</span> {links}</p></div>')
+    return '<div class="areas area-guide">' + "\n".join(out) + "</div>"
 
 def service_options():
     opts = ['<option value="">Choose a service</option>', '<option>Living Room Renovation (full room)</option>']
@@ -306,15 +346,19 @@ def label_table_cells(page):
     return re.sub(r"<table>.*?</table>", table, page, flags=re.S)
 
 def build():
-    for url, src, title, desc, stype, crumb in PAGES:
+    for url, src, title, desc, stype, crumb in PAGES + [ERROR_PAGE]:
+        is_error = url == ERROR_PAGE[0]
         depth = url.strip("/").count("/") + (1 if url != "/" else 0)
-        prefix = "../" * depth
+        prefix = "/" if is_error else "../" * depth
         body = open(os.path.join(ROOT, "src", "pages", src), encoding="utf-8").read()
         body = (body.replace("{{A}}", prefix).replace("{{CTA}}", CTA_URL)
                     .replace("{{SERVICE_CARDS}}", service_cards(prefix, featured_only=True))
                     .replace("{{ALL_SERVICE_CARDS}}", service_cards(prefix))
                     .replace("{{SERVICES_BY_CATEGORY}}", services_by_category(prefix))
                     .replace("{{AREAS}}", areas_block())
+                    .replace("{{AREA_GUIDE}}", area_guide())
+                    .replace("{{REGION_COUNT}}", str(len(REGIONS)))
+                    .replace("{{SUBURB_COUNT}}", str(sum(len(r[2]) for r in REGIONS)))
                     .replace("{{QUOTE_FORM}}", quote_form(url))
                     .replace("{{EMAIL}}", EMAIL))
         extra = faq_schema(body)
@@ -323,6 +367,11 @@ def build():
                           "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Living room services", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": s[1], "url": SITE + "/services/" + s[0] + "/"}} for s in SERVICES]}})
         hero_preload = (f'\n<link rel="preload" as="image" href="{prefix}assets/images/home/living-room-renovation-luxury-01.webp" imagesrcset="{prefix}assets/images/home/living-room-renovation-luxury-01-768.webp 768w, {prefix}assets/images/home/living-room-renovation-luxury-01.webp 1536w" imagesizes="100vw" fetchpriority="high">' if url == "/" else "")
         og_img = SITE + "/assets/images/home/living-room-renovation-luxury-01.webp"
+        if is_error:
+            canonical, ld_json = '<meta name="robots" content="noindex, follow">', ""
+        else:
+            canonical = '<link rel="canonical" href="' + SITE + url + '">'
+            ld_json = '<script type="application/ld+json">\n' + schema(url, title, desc, stype, crumb, extra) + '\n</script>' 
         page = f'''<!DOCTYPE html>
 <html lang="en-AU">
 <head>
@@ -330,7 +379,7 @@ def build():
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
-<link rel="canonical" href="{SITE}{url}">
+{canonical}
 <meta name="theme-color" content="#121212">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
@@ -343,21 +392,19 @@ def build():
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{prefix}assets/images/brand/logo-header.webp" type="image/webp">
 <link rel="stylesheet" href="{prefix}assets/css/styles.css">{hero_preload}
-<script type="application/ld+json">
-{schema(url, title, desc, stype, crumb, extra)}
-</script>
+{ld_json}
 </head>
 <body>
 {header(url, prefix)}
 <main id="main">
 {body}
-{quote_band(url) if url != "/contact-us/" else ""}
+{quote_band(url) if url not in ("/contact-us/", ERROR_PAGE[0]) else ""}
 </main>
 {footer(prefix)}
 </body>
 </html>
 '''
-        out = os.path.join(ROOT, url.strip("/"), "index.html") if url != "/" else os.path.join(ROOT, "index.html")
+        out = os.path.join(ROOT, url.strip("/")) if is_error else (os.path.join(ROOT, url.strip("/"), "index.html") if url != "/" else os.path.join(ROOT, "index.html"))
         os.makedirs(os.path.dirname(out), exist_ok=True)
         page = label_table_cells(responsive_images(page, prefix))
         open(out, "w", encoding="utf-8").write(page)
@@ -365,7 +412,7 @@ def build():
         print(f"{url:22s} {words:6d} words -> {os.path.relpath(out, ROOT)}")
 
 def sitemap():
-    urls = "".join(f"<url><loc>{SITE}{u}</loc><lastmod>2026-12-21</lastmod></url>\n" for u, *_ in PAGES)
+    urls = "".join(f"<url><loc>{SITE}{u}</loc><lastmod>{LASTMOD.get(u, DEFAULT_LASTMOD)}</lastmod></url>\n" for u, *_ in PAGES)
     open(os.path.join(ROOT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")
     open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
 
