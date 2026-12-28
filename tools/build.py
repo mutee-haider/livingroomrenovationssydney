@@ -38,10 +38,10 @@ NAV = [("Home", "/"), ("Projects", "/projects/"), ("Services", "/services/"),
 # (slug, name, short line, category, image file or None)
 SERVICES = [
  ("open-plan-living-renovation", "Open-Plan Living Renovation", "Join living, dining and kitchen into one bright space, with the engineering and approvals handled.", "Layout and space", "open-plan-living-renovation-luxury-01.webp"),
- ("dining-room-renovations", "Dining Room Renovations", "Separate dining rooms updated with new flooring, lighting, built-in storage and finishes.", "Layout and space", None),
+ ("dining-room-renovations", "Dining Room Renovations", "Separate dining rooms updated with new flooring, lighting, built-in storage and finishes.", "Layout and space", "dining-room-renovations-luxury-02.webp"),
  ("living-room-extension", "Living Room Extension", "Add floor area with a rear or side living extension designed around how your family lives.", "Layout and space", "living-room-extension-luxury-01.webp"),
  ("garage-to-living-room-conversion", "Garage-to-Living Room Conversion", "Turn an under-used garage into a finished, insulated living room or retreat.", "Layout and space", None),
- ("living-room-interior-design", "Living Room Interior Design", "Space planning, colour, materials and lighting plans before a single trade arrives.", "Layout and space", None),
+ ("living-room-interior-design", "Living Room Interior Design", "Space planning, colour, materials and lighting plans before a single trade arrives.", "Layout and space", "living-room-interior-design-luxury-01.webp"),
  ("living-room-ceiling-renovation", "Living Room Ceiling Renovation", "New ceilings, bulkheads, coffers and cornices that change how the whole room feels.", "Walls and ceilings", "living-room-ceiling-renovation-luxury-01.webp"),
  ("living-room-popcorn-ceiling-removal", "Popcorn Ceiling Removal", "Textured ceilings tested, removed safely and finished smooth.", "Walls and ceilings", None),
  ("living-room-plastering", "Living Room Plastering", "Cracks, cornices and tired walls repaired or re-sheeted to a paint-ready finish.", "Walls and ceilings", "living-room-plastering-luxury-01.webp"),
@@ -59,8 +59,8 @@ SERVICES = [
  ("living-room-window-replacement", "Window Replacement", "Double-glazed, timber or aluminium windows for light, warmth and less street noise.", "Light, windows and doors", "living-room-window-replacement-luxury-01.webp"),
  ("living-room-door-replacement", "Door Replacement", "Sliding, French and bi-fold doors that open the living room to the garden or deck.", "Light, windows and doors", "living-room-door-replacement-luxury-01.webp"),
  ("living-room-curtains-blinds-shutters", "Curtains, Blinds and Shutters", "Plantation shutters, sheers and motorised blinds for privacy, glare and style.", "Light, windows and doors", "living-room-curtains-blinds-shutters-luxury-01.webp"),
- ("apartment-living-room-renovations", "Apartment and Strata Living Room Renovations", "Strata approvals, acoustic flooring, lift bookings and building rules handled for you.", "Property type and repairs", None),
- ("heritage-living-room-restorations", "Heritage and Period Living Room Restorations", "Terraces, Federation homes and bungalows restored with their character kept.", "Property type and repairs", None),
+ ("apartment-living-room-renovations", "Apartment and Strata Living Room Renovations", "Strata approvals, acoustic flooring, lift bookings and building rules handled for you.", "Property type and repairs", "apartment-living-room-renovations-luxury-01.webp"),
+ ("heritage-living-room-restorations", "Heritage and Period Living Room Restorations", "Terraces, Federation homes and bungalows restored with their character kept.", "Property type and repairs", "heritage-living-room-restorations-luxury-01.webp"),
  ("living-room-water-damage-restoration", "Water Damage Restoration", "Ceilings, walls and floors rebuilt properly after leaks, storms or burst pipes.", "Property type and repairs", "living-room-water-damage-restoration-luxury-01.webp"),
 ]
 REGIONS = [
@@ -193,6 +193,21 @@ SERVICE_PAGES = [
  ("living-room-underfloor-heating",
   "Underfloor Heating Sydney | Electric & Hydronic Systems",
   "Underfloor heating in Sydney: electric and hydronic underfloor heating under tiles and timber, with 2026 costs, running costs and licensed installers."),
+ ("dining-room-renovations",
+  "Dining Room Renovations Sydney | Dining Room Design & Build",
+  "Dining room renovations in Sydney: built-in buffets, banquettes, lighting, flooring and wall finishes, with 2026 costs and NSW rules. Get a free quote."),
+ ("living-room-interior-design",
+  "Living Room Interior Design Sydney | Design & Renovation",
+  "Living room interior design in Sydney: space planning, colour, materials, lighting and joinery plans, with 2026 designer fees and one team to build it."),
+ ("living-room-water-damage-restoration",
+  "Water Damage Restoration Sydney | Ceiling & Floor Repairs",
+  "Water damage restoration in Sydney: water damaged ceilings, walls and floors repaired after leaks, storms and burst pipes, with mould and insurance help."),
+ ("apartment-living-room-renovations",
+  "Apartment Living Room Renovations Sydney | Strata Experts",
+  "Apartment living room renovations in Sydney: strata approvals, acoustic flooring, lift bookings and building rules handled, with 2026 costs. Free quote."),
+ ("heritage-living-room-restorations",
+  "Heritage Living Room Renovations Sydney | Period Restoration",
+  "Heritage living room renovations in Sydney: Federation, Victorian and terrace interiors restored, with cornices, fireplaces and council rules covered."),
 ]
 NEW_SERVICE_PAGES = {"living-room-flooring-installation", "living-room-floor-sanding-polishing", "living-room-lighting-installation", "living-room-fireplace-renovation", "living-room-door-replacement"}
 _svc_names = {s[0]: s[1] for s in SERVICES}
@@ -226,6 +241,8 @@ UPDATED_2026_12_29 = {"living-room-window-replacement", "living-room-skylight-in
                       "living-room-door-replacement", "garage-to-living-room-conversion", "living-room-extension", "living-room-lighting-installation", "living-room-flooring-installation", "living-room-fireplace-renovation", "living-room-ceiling-renovation"}
 LASTMOD.update({"/services/" + s + "/": "2026-12-29" for s in UPDATED_2026_12_29})
 LASTMOD["/services/"] = "2026-12-29"
+UPDATED_2026_12_29B = {"dining-room-renovations", "living-room-interior-design", "living-room-water-damage-restoration", "apartment-living-room-renovations", "heritage-living-room-restorations"}
+LASTMOD.update({"/services/" + s + "/": "2026-12-29" for s in UPDATED_2026_12_29B})
 LASTMOD.update({"/blog/" + b[0] + "/": b[4] for b in BLOG_POSTS})
 
 def img(prefix, path):
