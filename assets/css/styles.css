@@ -338,3 +338,6 @@ p:last-child, ul:last-child, ol:last-child { margin-bottom: 0; }
 /* ---------- Blog posts ---------- */
 .byline { color: var(--muted); font-size: 0.88rem; letter-spacing: 0.02em; margin: 0.2rem 0 1.4rem; }
 .note-line { color: var(--ink); font-size: 0.95rem; margin: 1.1rem 0 0; }
+
+/* Service page heroes: smaller, lighter H1 so long keyword headings don't feel heavy */
+.svc-hero h1 { font-size: clamp(1.75rem, 3.4vw, 2.55rem); font-weight: 400; line-height: 1.25; letter-spacing: 0; }
