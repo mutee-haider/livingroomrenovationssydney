@@ -220,6 +220,10 @@ BLOG_POSTS = [
   "Living Room Renovation Timeline Australia: Stages & Steps",
   "Living room renovation timeline: refreshes take 2-5 days on site, upgrades 1-3 weeks, structural work 4-10 weeks plus approvals. See every stage.",
   "Living Room Renovation Timeline", "2026-12-25"),
+ ("cosmetic-vs-full-living-room-renovation",
+  "Cosmetic vs Full Living Room Renovation: How to Choose",
+  "Cosmetic vs full living room renovation: what each includes, timelines, approvals, budgets and the checks that show which one your Sydney room needs.",
+  "Cosmetic vs Full Living Room Renovation", "2026-12-29"),
 ]
 BLOG_META = {"/blog/" + b[0] + "/": b for b in BLOG_POSTS}
 for _slug, _t, _d, _c, _pub in BLOG_POSTS:
