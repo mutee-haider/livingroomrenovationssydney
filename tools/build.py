@@ -51,7 +51,7 @@ SERVICES = [
  ("living-room-custom-cabinetry", "Custom Cabinetry", "Made-to-measure storage, shelving and window seats in two-pack, veneer or timber.", "Joinery and features", "living-room-custom-cabinetry-luxury-01.webp"),
  ("living-room-fireplace-renovation", "Fireplace Renovation", "Restored period fireplaces, new surrounds and gas or electric feature fireplaces.", "Joinery and features", "living-room-fireplace-renovation-luxury-01.webp"),
  ("living-room-flooring-installation", "Flooring Installation", "Engineered timber, hybrid, laminate and tiles laid on a properly prepared subfloor.", "Floors and comfort", "living-room-flooring-installation-luxury-01.webp"),
- ("living-room-floor-sanding-polishing", "Floor Sanding and Polishing", "Original boards sanded, repaired and coated, often for far less than new timber.", "Floors and comfort", None),
+ ("living-room-floor-sanding-polishing", "Floor Sanding and Polishing", "Original boards sanded, repaired and coated, often for far less than new timber.", "Floors and comfort", "living-room-floor-sanding-polishing-luxury-01.webp"),
  ("living-room-underfloor-heating", "Underfloor Heating", "Electric or hydronic heating under timber or tiles for even winter warmth.", "Floors and comfort", None),
  ("living-room-air-conditioning-installation", "Air Conditioning Installation", "Split or ducted systems placed for comfort, quiet running and a clean look.", "Floors and comfort", None),
  ("living-room-lighting-installation", "Lighting Installation", "Layered downlights, pendants, wall lights and LED strips on dimmers.", "Light, windows and doors", "living-room-lighting-installation-luxury-01.webp"),
@@ -163,7 +163,23 @@ SERVICE_PAGES = [
  ("living-room-custom-cabinetry",
   "Custom Cabinetry Sydney | Living Room Joinery & Shelving",
   "Custom cabinetry in Sydney: living room joinery, built-in shelving, alcove cupboards and window seats, made to measure in E0 board. Cost guide and free quote."),
+ ("living-room-flooring-installation",
+  "Flooring Installation Sydney | Timber & Hybrid Installers",
+  "Flooring installation in Sydney: timber flooring installation, hybrid, laminate and floor tiling on a properly prepared subfloor. 2026 prices, free quote."),
+ ("living-room-floor-sanding-polishing",
+  "Floor Sanding & Polishing Sydney | Timber Floor Restoration",
+  "Floor sanding and polishing in Sydney: timber floor sanding, floorboard restoration, staining and low-dust coatings, with 2026 prices. Get a free quote."),
+ ("living-room-lighting-installation",
+  "Living Room Lighting Installation Sydney | LED Downlights",
+  "Living room lighting installation in Sydney: LED downlight installation, pendant lighting, LED strips and dimmers by licensed electricians. Free quote."),
+ ("living-room-fireplace-renovation",
+  "Fireplace Renovation Sydney | Gas Fireplaces & Makeovers",
+  "Fireplace renovation in Sydney: fireplace makeovers, gas fireplace installation, feature fireplace surrounds, electric fires and removal. Free quote."),
+ ("living-room-door-replacement",
+  "Door Replacement Sydney | Sliding, French & Bi-Fold Doors",
+  "Door replacement in Sydney: sliding door replacement, French doors and bi-fold doors for living rooms, widened doorways and 2026 prices. Get a free quote."),
 ]
+NEW_SERVICE_PAGES = {"living-room-flooring-installation", "living-room-floor-sanding-polishing", "living-room-lighting-installation", "living-room-fireplace-renovation", "living-room-door-replacement"}
 _svc_names = {s[0]: s[1] for s in SERVICES}
 for _slug, _t, _d in SERVICE_PAGES:
     PAGES.append(("/services/" + _slug + "/", "services/" + _slug + ".html", _t, _d, "WebPage", _svc_names[_slug]))
@@ -186,7 +202,10 @@ ERROR_PAGE = ("/404.html", "404.html", "Page Not Found | Living Room Renovations
 # Last real content change for each page in the sitemap (pages not listed use DEFAULT_LASTMOD).
 DEFAULT_LASTMOD = "2026-12-21"
 LASTMOD = {"/services/": "2026-12-25", "/locations/": "2026-12-25", "/terms/": "2026-12-25"}
-LASTMOD.update({"/services/" + s[0] + "/": "2026-12-25" for s in SERVICE_PAGES})
+# Pages given new content or new contextual links on 28 Dec 2026 (the five new service pages and the live pages that now link to them)
+UPDATED_2026_12_28 = NEW_SERVICE_PAGES | {"open-plan-living-renovation", "garage-to-living-room-conversion", "living-room-ceiling-renovation", "living-room-feature-wall-installation", "living-room-tv-media-wall-installation", "living-room-custom-cabinetry"}
+LASTMOD.update({"/services/" + s[0] + "/": ("2026-12-28" if s[0] in UPDATED_2026_12_28 else "2026-12-25") for s in SERVICE_PAGES})
+LASTMOD["/services/"] = "2026-12-28"
 LASTMOD.update({"/blog/" + b[0] + "/": b[4] for b in BLOG_POSTS})
 
 def img(prefix, path):
