@@ -52,13 +52,13 @@ SERVICES = [
  ("living-room-fireplace-renovation", "Fireplace Renovation", "Restored period fireplaces, new surrounds and gas or electric feature fireplaces.", "Joinery and features", "living-room-fireplace-renovation-luxury-01.webp"),
  ("living-room-flooring-installation", "Flooring Installation", "Engineered timber, hybrid, laminate and tiles laid on a properly prepared subfloor.", "Floors and comfort", "living-room-flooring-installation-luxury-01.webp"),
  ("living-room-floor-sanding-polishing", "Floor Sanding and Polishing", "Original boards sanded, repaired and coated, often for far less than new timber.", "Floors and comfort", "living-room-floor-sanding-polishing-luxury-01.webp"),
- ("living-room-underfloor-heating", "Underfloor Heating", "Electric or hydronic heating under timber or tiles for even winter warmth.", "Floors and comfort", None),
+ ("living-room-underfloor-heating", "Underfloor Heating", "Electric or hydronic heating under timber or tiles for even winter warmth.", "Floors and comfort", "living-room-underfloor-heating-luxury-01.webp"),
  ("living-room-air-conditioning-installation", "Air Conditioning Installation", "Split or ducted systems placed for comfort, quiet running and a clean look.", "Floors and comfort", None),
  ("living-room-lighting-installation", "Lighting Installation", "Layered downlights, pendants, wall lights and LED strips on dimmers.", "Light, windows and doors", "living-room-lighting-installation-luxury-01.webp"),
  ("living-room-skylight-installation", "Skylight Installation", "Skylights and roof windows that bring daylight into the darkest living rooms.", "Light, windows and doors", None),
  ("living-room-window-replacement", "Window Replacement", "Double-glazed, timber or aluminium windows for light, warmth and less street noise.", "Light, windows and doors", "living-room-window-replacement-luxury-01.webp"),
  ("living-room-door-replacement", "Door Replacement", "Sliding, French and bi-fold doors that open the living room to the garden or deck.", "Light, windows and doors", "living-room-door-replacement-luxury-01.webp"),
- ("living-room-curtains-blinds-shutters", "Curtains, Blinds and Shutters", "Plantation shutters, sheers and motorised blinds for privacy, glare and style.", "Light, windows and doors", None),
+ ("living-room-curtains-blinds-shutters", "Curtains, Blinds and Shutters", "Plantation shutters, sheers and motorised blinds for privacy, glare and style.", "Light, windows and doors", "living-room-curtains-blinds-shutters-luxury-01.webp"),
  ("apartment-living-room-renovations", "Apartment and Strata Living Room Renovations", "Strata approvals, acoustic flooring, lift bookings and building rules handled for you.", "Property type and repairs", None),
  ("heritage-living-room-restorations", "Heritage and Period Living Room Restorations", "Terraces, Federation homes and bungalows restored with their character kept.", "Property type and repairs", None),
  ("living-room-water-damage-restoration", "Water Damage Restoration", "Ceilings, walls and floors rebuilt properly after leaks, storms or burst pipes.", "Property type and repairs", "living-room-water-damage-restoration-luxury-01.webp"),
@@ -178,6 +178,21 @@ SERVICE_PAGES = [
  ("living-room-door-replacement",
   "Door Replacement Sydney | Sliding, French & Bi-Fold Doors",
   "Door replacement in Sydney: sliding door replacement, French doors and bi-fold doors for living rooms, widened doorways and 2026 prices. Get a free quote."),
+ ("living-room-window-replacement",
+  "Window Replacement Sydney | Double Glazed Windows",
+  "Window replacement in Sydney: double glazed windows, aluminium and timber replacement windows for living rooms, NSW rules and 2026 prices. Free quote."),
+ ("living-room-skylight-installation",
+  "Skylight Installation Sydney | Skylights & Roof Windows",
+  "Skylight installation in Sydney: living room skylights, roof windows and solar tubes, with heat control, approvals and 2026 skylight costs. Free quote."),
+ ("living-room-curtains-blinds-shutters",
+  "Curtains, Blinds & Shutters Sydney | Plantation Shutters",
+  "Curtains, blinds and shutters in Sydney: plantation shutters, sheer curtains, roller and motorised blinds for living rooms, with 2026 prices. Free quote."),
+ ("living-room-air-conditioning-installation",
+  "Air Conditioning Installation Sydney | Split & Ducted",
+  "Living room air conditioning installation in Sydney: split system and ducted reverse cycle air con, sizing, NSW discounts and 2026 prices. Free quote."),
+ ("living-room-underfloor-heating",
+  "Underfloor Heating Sydney | Electric & Hydronic Systems",
+  "Underfloor heating in Sydney: electric and hydronic underfloor heating under tiles and timber, with 2026 costs, running costs and licensed installers."),
 ]
 NEW_SERVICE_PAGES = {"living-room-flooring-installation", "living-room-floor-sanding-polishing", "living-room-lighting-installation", "living-room-fireplace-renovation", "living-room-door-replacement"}
 _svc_names = {s[0]: s[1] for s in SERVICES}
@@ -206,6 +221,11 @@ LASTMOD = {"/services/": "2026-12-25", "/locations/": "2026-12-25", "/terms/": "
 UPDATED_2026_12_28 = NEW_SERVICE_PAGES | {"open-plan-living-renovation", "garage-to-living-room-conversion", "living-room-ceiling-renovation", "living-room-feature-wall-installation", "living-room-tv-media-wall-installation", "living-room-custom-cabinetry"}
 LASTMOD.update({"/services/" + s[0] + "/": ("2026-12-28" if s[0] in UPDATED_2026_12_28 else "2026-12-25") for s in SERVICE_PAGES})
 LASTMOD["/services/"] = "2026-12-28"
+# Pages given new content or new contextual links on 29 Dec 2026
+UPDATED_2026_12_29 = {"living-room-window-replacement", "living-room-skylight-installation", "living-room-curtains-blinds-shutters", "living-room-air-conditioning-installation", "living-room-underfloor-heating",
+                      "living-room-door-replacement", "garage-to-living-room-conversion", "living-room-extension", "living-room-lighting-installation", "living-room-flooring-installation", "living-room-fireplace-renovation", "living-room-ceiling-renovation"}
+LASTMOD.update({"/services/" + s + "/": "2026-12-29" for s in UPDATED_2026_12_29})
+LASTMOD["/services/"] = "2026-12-29"
 LASTMOD.update({"/blog/" + b[0] + "/": b[4] for b in BLOG_POSTS})
 
 def img(prefix, path):
